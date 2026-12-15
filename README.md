@@ -94,6 +94,11 @@ Ainda não há currículo publicado. Quando houver um PDF atualizado e aprovado,
 
 ## Projetos apresentados
 
+- **StockCore API**, API REST de controle de estoque em C#/.NET, com 90 testes: [código](https://github.com/ruangdev0-ux/stockcore-api)
+- **TeamTasks API**, API REST de tarefas e equipes em TypeScript/Node, com 70 testes: [código](https://github.com/ruangdev0-ux/teamtasks-api)
+- **Radar Vortyx**, demonstração de prospecção de clientes com dados fictícios: [demonstração](https://ruangdev0-ux.github.io/radar-vortyx/) · [código](https://github.com/ruangdev0-ux/radar-vortyx)
+- **Vortyx — 20 demonstrações**, site do meu projeto próprio com demonstrações interativas de dados fictícios: [site](https://somosvortyx.com.br) · [código](https://github.com/ruangdev0-ux/vortyx-site)
+
 - **SalesFlow**, sistema web de gestão comercial: [demonstração](https://ruangdev0-ux.github.io/salesflow/) · [código](https://github.com/ruangdev0-ux/salesflow)
 - **Ordena** e **Prateleira**, protótipos SaaS da Vortyx com dados fictícios: [Ordena](https://somosvortyx.com.br/demonstracoes/saas/central-atendimento/) · [Prateleira](https://somosvortyx.com.br/demonstracoes/saas/pedidos-estoque/)
 - **SkyCast**, aplicação web de previsão do tempo: [demonstração](https://ruangdev0-ux.github.io/skycast/) · [código](https://github.com/ruangdev0-ux/skycast)
@@ -104,7 +109,7 @@ As imagens dos projetos são capturas de tela das próprias aplicações.
 
 ## Autor
 
-**Ruan Gomes**, estudante de Análise e Desenvolvimento de Sistemas (Unifran).
+**Ruan Gomes**, em transição para tecnologia, estudante de ADS em andamento na Unifran, indo para o 3º semestre, sem data de conclusão.
 
 - GitHub: [github.com/ruangdev0-ux](https://github.com/ruangdev0-ux)
 - LinkedIn: [linkedin.com/in/ruan-gomes-805029393](https://www.linkedin.com/in/ruan-gomes-805029393)
