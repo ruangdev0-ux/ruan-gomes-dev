@@ -88,7 +88,56 @@ const PROJECTS = [
   },
 
   // ---------------------------------------------------------------
-  // Projeto 03 · SalesFlow (projeto principal)
+  // Projeto 03 · Radar Vortyx (projeto principal)
+  // ---------------------------------------------------------------
+  {
+    name: "Radar Vortyx",
+    featured: true,
+    category: "Demonstração de prospecção de clientes · HTML, CSS e JavaScript",
+    status: "Publicado",
+    description:
+      "Demonstração pública do meu projeto próprio Vortyx: interface de prospecção de clientes " +
+      "com dados fictícios, sem consultar uma base real e sem clientes ou resultados inventados.",
+    highlights: [
+      "Nota de prioridade e lista do dia",
+      "Mensagem pronta por nicho, com envio manual",
+      "Lembretes de retorno em 2, 4 e 7 dias",
+      "Status de contato e próximos passos",
+      "Demonstração identificada como dados fictícios",
+    ],
+    technologies: ["HTML", "CSS", "JavaScript"],
+    demoUrl: "https://ruangdev0-ux.github.io/radar-vortyx/",
+    demoLabel: "Ver demonstração",
+    githubUrl: "https://github.com/ruangdev0-ux/radar-vortyx",
+  },
+
+  // ---------------------------------------------------------------
+  // Projeto 04 · Vortyx — 20 demonstrações (projeto principal)
+  // ---------------------------------------------------------------
+  {
+    name: "Vortyx — 20 demonstrações",
+    featured: true,
+    category: "Site e demonstrações interativas · HTML, CSS, JavaScript e Three.js",
+    status: "Publicado",
+    description:
+      "Meu projeto próprio, publicado em somosvortyx.com.br: site com 20 demonstrações " +
+      "interativas de dados fictícios, incluindo os protótipos SaaS Ordena e Prateleira. " +
+      "Responsivo e acessível, sem clientes ou resultados inventados.",
+    highlights: [
+      "20 demonstrações interativas com dados fictícios",
+      "Protótipos SaaS Ordena e Prateleira",
+      "HTML, CSS e JavaScript sem frameworks e sem build",
+      "Three.js servido localmente, com fallback sem WebGL",
+      "Responsivo e acessível",
+    ],
+    technologies: ["HTML", "CSS", "JavaScript", "Three.js"],
+    demoUrl: "https://somosvortyx.com.br",
+    demoLabel: "Ver site e demonstrações",
+    githubUrl: "https://github.com/ruangdev0-ux/vortyx-site",
+  },
+
+  // ---------------------------------------------------------------
+  // Projeto 05 · SalesFlow (projeto principal)
   // ---------------------------------------------------------------
   {
     name: "SalesFlow",
