@@ -1,6 +1,6 @@
 # Ruan Gomes.dev
 
-Portfólio de **Ruan Gomes**, estudante de Análise e Desenvolvimento de Sistemas (Unifran) em busca de estágio em Desenvolvimento de Software.
+Portfólio de **Ruan Gomes** — Em transição para tecnologia | Estudante de ADS, indo para o 3º semestre (Unifran, em andamento e sem data de conclusão) | C#/.NET, TypeScript/Node, PostgreSQL, APIs REST, testes automatizados e CI/CD. Busco estágio ou vaga júnior em desenvolvimento, suporte técnico ou QA: presencial/híbrido somente em Passos/MG e remoto para todo o Brasil.
 
 🔗 **Site publicado:** https://ruangdev0-ux.github.io/ruan-gomes-dev/
 
@@ -14,12 +14,12 @@ Reunir em um único link quem eu sou, o que busco, as tecnologias que uso, os pr
 
 | Seção | O que mostra |
 | --- | --- |
-| Início | Nome, objetivo (estágio em Desenvolvimento de Software), linha de tecnologias, botões para projetos, GitHub e LinkedIn e uma vitrine com capturas reais |
-| Sobre | Formação, objetivo, interesse em desenvolvimento e back-end, aprendizado por projetos e um resumo rápido |
-| Tecnologias | Separadas entre "Uso em projetos" e "Em estudo", indicando onde cada uma aparece (sem porcentagens) |
-| Projetos | SalesFlow (principal), Ordena e Prateleira, SkyCast, Trilha Devs — Login e Demo PDV, com imagem, descrição, tecnologias e links |
-| Experiência | Vortyx, como Fundador & Desenvolvedor |
-| Formação | Análise e Desenvolvimento de Sistemas, Unifran (fev/2026 – dez/2027) e certificados com link para a credencial |
+| Início | Nome, headline de transição para tecnologia, ADS indo para o 3º semestre, stack prioritária, objetivo, botões para projetos, GitHub e LinkedIn e contador de 10 projetos publicados |
+| Sobre | Transição para tecnologia, ADS em andamento indo para o 3º semestre sem data de conclusão, objetivo, stack prioritária, experiência comercial de mais de 5 anos e resumo rápido |
+| Tecnologias | Foco em C#/.NET, TypeScript/Node, PostgreSQL, APIs REST, testes automatizados e CI/CD, indicando onde cada uma aparece (sem porcentagens) |
+| Projetos | Destaques: StockCore API (90 testes), TeamTasks API (70 testes), Radar Vortyx e Vortyx com 20 demonstrações; depois SalesFlow, Ordena e Prateleira, SkyCast, Trilha Devs — Login e Demo PDV, com descrição, tecnologias e links |
+| Experiência | Vortyx como projeto próprio, sem clientes ou resultados inventados, e experiência comercial de mais de 5 anos como diferencial de atendimento, comunicação, entendimento de necessidades e sistemas de gestão |
+| Formação | Análise e Desenvolvimento de Sistemas (ADS) em andamento na Unifran, indo para o 3º semestre e sem data de conclusão, e certificados com link para a credencial |
 | Contato | LinkedIn, GitHub e e-mail como canais principais, Instagram como secundário, mais um botão para copiar o e-mail |
 
 Também inclui:
