@@ -120,8 +120,8 @@ const PROJECTS = [
     category: "Site e demonstrações interativas · HTML, CSS, JavaScript e Three.js",
     status: "Publicado",
     description:
-      "Projeto pessoal, publicado em somosvortyx.com.br: site com 24 demonstrações " +
-      "interativas de dados fictícios, incluindo os protótipos SaaS Ordena e Prateleira. " +
+      "Desenvolvi site responsivo e 24 demonstrações de sistemas para uma empresa de tecnologia, " +
+      "com dados fictícios declarados. " +
       "Responsivo e acessível, sem clientes ou resultados inventados.",
     highlights: [
       "24 demonstrações interativas com dados fictícios",
