@@ -92,11 +92,11 @@ const PROJECTS = [
   // ---------------------------------------------------------------
   {
     name: "Radar Vortyx",
-    featured: true,
+    featured: false,
     category: "Demonstração de prospecção de clientes · HTML, CSS e JavaScript",
     status: "Publicado",
     description:
-      "Demonstração pública do meu projeto próprio Vortyx: interface de prospecção de clientes " +
+      "Demonstração pública do projeto pessoal Vortyx: interface de prospecção de clientes " +
       "com dados fictícios, sem consultar uma base real e sem clientes ou resultados inventados.",
     highlights: [
       "Nota de prioridade e lista do dia",
@@ -116,11 +116,11 @@ const PROJECTS = [
   // ---------------------------------------------------------------
   {
     name: "Vortyx — 24 demonstrações",
-    featured: true,
+    featured: false,
     category: "Site e demonstrações interativas · HTML, CSS, JavaScript e Three.js",
     status: "Publicado",
     description:
-      "Meu projeto próprio, publicado em somosvortyx.com.br: site com 24 demonstrações " +
+      "Projeto pessoal, publicado em somosvortyx.com.br: site com 24 demonstrações " +
       "interativas de dados fictícios, incluindo os protótipos SaaS Ordena e Prateleira. " +
       "Responsivo e acessível, sem clientes ou resultados inventados.",
     highlights: [
@@ -139,7 +139,7 @@ const PROJECTS = [
 
   // ---------------------------------------------------------------
   {
-  name: "Construtora interativa — Residencial Mirante",
+  name: "Construtora interativa — Residencial Mirante",    featured: true,
   category: "Demonstração pública · fachada por andar, planta e maquete 3D",
   status: "Demonstração",
   description: "Demonstração pública com dados fictícios: fachada clicável andar por andar, planta da unidade e maquete 3D profissional para explorar o empreendimento. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
@@ -148,7 +148,7 @@ const PROJECTS = [
   demoUrl: "https://somosvortyx.com.br/demonstracoes/construtora/",
   demoLabel: "Ver demonstração" },
 {
-  name: "Agenda Vortyx",
+  name: "Agenda Vortyx",    featured: true,
   category: "Aplicativo de agenda e atendimento · demonstração pública",
   status: "Demonstração",
   description: "Aplicativo de agenda com dados fictícios: compromissos do dia, confirmações, faltas e acompanhamento de retornos em uma tela só. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
@@ -157,7 +157,7 @@ const PROJECTS = [
   demoUrl: "https://somosvortyx.com.br/demonstracoes/aplicativo/",
   demoLabel: "Ver demonstração" },
 {
-  name: "Clínica Lume — Odontologia",
+  name: "Clínica Lume — Odontologia",    featured: true,
   category: "Demonstração pública · clínica odontológica fictícia",
   status: "Demonstração",
   description: "Página de clínica odontológica fictícia, com tratamentos, equipe, convênios, depoimentos e agendamento simulado. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
@@ -166,7 +166,7 @@ const PROJECTS = [
   demoUrl: "https://somosvortyx.com.br/demonstracoes/clinica/",
   demoLabel: "Ver demonstração" },
 {
-  name: "Painel de interessados",
+  name: "Painel de interessados",    featured: true,
   category: "Demonstração pública · funil, conversas e acompanhamento",
   status: "Demonstração",
   description: "Painel com dados fictícios para acompanhar interessados: funil por etapa, origem dos contatos, conversas e retornos pendentes. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
@@ -178,7 +178,7 @@ const PROJECTS = [
   // ---------------------------------------------------------------
   {
     name: "SalesFlow",
-    featured: true,
+    featured: false,
     category: "Sistema web de gestão comercial · JavaScript puro",
     status: "Publicado",
     description:
