@@ -112,20 +112,21 @@ const PROJECTS = [
   },
 
   // ---------------------------------------------------------------
-  // Projeto 04 · Vortyx — 20 demonstrações (projeto principal)
+  // Projeto 04 · Vortyx — 24 demonstrações (projeto principal)
   // ---------------------------------------------------------------
   {
-    name: "Vortyx — 20 demonstrações",
+    name: "Vortyx — 24 demonstrações",
     featured: true,
     category: "Site e demonstrações interativas · HTML, CSS, JavaScript e Three.js",
     status: "Publicado",
     description:
-      "Meu projeto próprio, publicado em somosvortyx.com.br: site com 20 demonstrações " +
+      "Meu projeto próprio, publicado em somosvortyx.com.br: site com 24 demonstrações " +
       "interativas de dados fictícios, incluindo os protótipos SaaS Ordena e Prateleira. " +
       "Responsivo e acessível, sem clientes ou resultados inventados.",
     highlights: [
-      "20 demonstrações interativas com dados fictícios",
+      "24 demonstrações interativas com dados fictícios",
       "Protótipos SaaS Ordena e Prateleira",
+    "Novidades: construtora interativa com fachada por andar e maquete 3D, Agenda Vortyx, clínica Lume e painel de interessados",
       "HTML, CSS e JavaScript sem frameworks e sem build",
       "Three.js servido localmente, com fallback sem WebGL",
       "Responsivo e acessível",
@@ -137,7 +138,43 @@ const PROJECTS = [
   },
 
   // ---------------------------------------------------------------
-  // Projeto 05 · SalesFlow (projeto principal)
+  {
+  name: "Construtora interativa — Residencial Mirante",
+  category: "Demonstração pública · fachada por andar, planta e maquete 3D",
+  status: "Demonstração",
+  description: "Demonstração pública com dados fictícios: fachada clicável andar por andar, planta da unidade e maquete 3D profissional para explorar o empreendimento. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
+  highlights: ["Fachada interativa com seleção por andar", "Planta e detalhes da unidade escolhida", "Maquete 3D profissional do empreendimento", "Dados fictícios, apenas para demonstração"],
+  technologies: ["HTML", "CSS", "JavaScript", "3D interativo"],
+  demoUrl: "https://somosvortyx.com.br/demonstracoes/construtora/",
+  demoLabel: "Ver demonstração" },
+{
+  name: "Agenda Vortyx",
+  category: "Aplicativo de agenda e atendimento · demonstração pública",
+  status: "Demonstração",
+  description: "Aplicativo de agenda com dados fictícios: compromissos do dia, confirmações, faltas e acompanhamento de retornos em uma tela só. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
+  highlights: ["Agenda do dia com confirmações e faltas", "Acompanhamento de retornos pendentes", "Resumo de atendimentos e próximos horários", "Dados fictícios, apenas para demonstração"],
+  technologies: ["HTML", "CSS", "JavaScript"],
+  demoUrl: "https://somosvortyx.com.br/demonstracoes/aplicativo/",
+  demoLabel: "Ver demonstração" },
+{
+  name: "Clínica Lume — Odontologia",
+  category: "Demonstração pública · clínica odontológica fictícia",
+  status: "Demonstração",
+  description: "Página de clínica odontológica fictícia, com tratamentos, equipe, convênios, depoimentos e agendamento simulado. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
+  highlights: ["Tratamentos, equipe e convênios apresentados com clareza", "Depoimentos e perguntas frequentes", "Agendamento simulado, sem envio de dados reais", "Clínica fictícia, apenas para demonstração"],
+  technologies: ["HTML", "CSS", "JavaScript"],
+  demoUrl: "https://somosvortyx.com.br/demonstracoes/clinica/",
+  demoLabel: "Ver demonstração" },
+{
+  name: "Painel de interessados",
+  category: "Demonstração pública · funil, conversas e acompanhamento",
+  status: "Demonstração",
+  description: "Painel com dados fictícios para acompanhar interessados: funil por etapa, origem dos contatos, conversas e retornos pendentes. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
+  highlights: ["Funil de interessados por etapa", "Origem dos contatos e conversas recentes", "Retornos pendentes e prioridades do dia", "Dados fictícios, apenas para demonstração"],
+  technologies: ["HTML", "CSS", "JavaScript"],
+  demoUrl: "https://somosvortyx.com.br/demonstracoes/dashboard-leads/",
+  demoLabel: "Ver demonstração" },
+// Projeto 05 · SalesFlow (projeto principal)
   // ---------------------------------------------------------------
   {
     name: "SalesFlow",
