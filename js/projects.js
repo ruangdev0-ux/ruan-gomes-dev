@@ -51,6 +51,7 @@ const PROJECTS = [
       "Autenticação JWT com papéis e validação com FluentValidation",
       "Migrations do Entity Framework Core checadas no CI",
       "90 testes (44 unitários e 46 de integração) no GitHub Actions",
+      "Documentação da API publicada automaticamente no GitHub Pages",
     ],
     technologies: ["C#", ".NET 8", "ASP.NET Core", "EF Core", "PostgreSQL", "xUnit", "GitHub Actions"],
     image: "assets/images/stockcore-api.webp",
@@ -114,7 +115,7 @@ const PROJECTS = [
   },
 
   // ---------------------------------------------------------------
-  // Projeto 04 · Vortyx — 24 demonstrações (projeto principal)
+  // Projeto 04 · Site institucional e 24 demonstrações (projeto principal)
   // ---------------------------------------------------------------
   {
     name: "Site institucional e demonstrações interativas — projeto próprio",
@@ -124,13 +125,12 @@ const PROJECTS = [
     category: "Site e demonstrações interativas · HTML, CSS, JavaScript e Three.js",
     status: "Publicado",
     description:
-      "Desenvolvi site responsivo e 24 demonstrações de sistemas como projeto próprio, " +
-      "com dados fictícios declarados. " +
-      "Responsivo e acessível, sem clientes ou resultados inventados.",
+      "Site institucional responsivo e 24 demonstrações interativas de sistemas, " +
+      "com dados fictícios declarados, sem clientes ou resultados inventados.",
     highlights: [
       "24 demonstrações interativas com dados fictícios",
       "Protótipos SaaS Ordena e Prateleira",
-    "Novidades: construtora interativa com fachada por andar e maquete 3D, Aplicativo de Agenda, clínica Lume e painel de interessados",
+    "Construtora interativa com maquete 3D, aplicativo de agenda, clínica e painel de interessados",
       "HTML, CSS e JavaScript sem frameworks e sem build",
       "Three.js servido localmente, com fallback sem WebGL",
       "Responsivo e acessível",
@@ -148,7 +148,7 @@ const PROJECTS = [
     imageAlt: "Capa neutra da Construtora interativa, com fachada de prédio por andar",    featured: false,
   category: "Demonstração pública · fachada por andar, planta e maquete 3D",
   status: "Demonstração",
-  description: "Demonstração pública com dados fictícios: fachada clicável andar por andar, planta da unidade e maquete 3D profissional para explorar o empreendimento. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
+  description: "Demonstração pública com dados fictícios: fachada clicável andar por andar, planta da unidade e maquete 3D profissional para explorar o empreendimento.",
   highlights: ["Fachada interativa com seleção por andar", "Planta e detalhes da unidade escolhida", "Maquete 3D profissional do empreendimento", "Dados fictícios, apenas para demonstração"],
   technologies: ["HTML", "CSS", "JavaScript", "3D interativo"],
   demoUrl: "https://somosvortyx.com.br/demonstracoes/construtora/",
@@ -159,7 +159,7 @@ const PROJECTS = [
     imageAlt: "Capa neutra do Aplicativo de Agenda, com calendário e confirmações",    featured: true,
   category: "Aplicativo de agenda e atendimento · demonstração pública",
   status: "Demonstração",
-  description: "Aplicativo de agenda com dados fictícios: compromissos do dia, confirmações, faltas e acompanhamento de retornos em uma tela só. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
+  description: "Aplicativo de agenda com dados fictícios: compromissos do dia, confirmações, faltas e acompanhamento de retornos em uma tela só.",
   highlights: ["Agenda do dia com confirmações e faltas", "Acompanhamento de retornos pendentes", "Resumo de atendimentos e próximos horários", "Dados fictícios, apenas para demonstração"],
   technologies: ["HTML", "CSS", "JavaScript"],
   demoUrl: "https://somosvortyx.com.br/demonstracoes/aplicativo/",
@@ -170,7 +170,7 @@ const PROJECTS = [
     imageAlt: "Capa neutra de clínica odontológica, com tratamentos e agendamento",    featured: false,
   category: "Demonstração pública · clínica odontológica fictícia",
   status: "Demonstração",
-  description: "Página de clínica odontológica fictícia, com tratamentos, equipe, convênios, depoimentos e agendamento simulado. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
+  description: "Página de clínica odontológica fictícia, com tratamentos, equipe, convênios, depoimentos e agendamento simulado.",
   highlights: ["Tratamentos, equipe e convênios apresentados com clareza", "Depoimentos e perguntas frequentes", "Agendamento simulado, sem envio de dados reais", "Clínica fictícia, apenas para demonstração"],
   technologies: ["HTML", "CSS", "JavaScript"],
   demoUrl: "https://somosvortyx.com.br/demonstracoes/clinica/",
@@ -181,7 +181,7 @@ const PROJECTS = [
     imageAlt: "Capa neutra do Painel de interessados, com funil de acompanhamento",    featured: true,
   category: "Demonstração pública · funil, conversas e acompanhamento",
   status: "Demonstração",
-  description: "Painel com dados fictícios para acompanhar interessados: funil por etapa, origem dos contatos, conversas e retornos pendentes. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
+  description: "Painel com dados fictícios para acompanhar interessados: funil por etapa, origem dos contatos, conversas e retornos pendentes.",
   highlights: ["Funil de interessados por etapa", "Origem dos contatos e conversas recentes", "Retornos pendentes e prioridades do dia", "Dados fictícios, apenas para demonstração"],
   technologies: ["HTML", "CSS", "JavaScript"],
   demoUrl: "https://somosvortyx.com.br/demonstracoes/dashboard-leads/",
@@ -196,7 +196,7 @@ const PROJECTS = [
     description:
       "Sistema com cadastro de clientes e produtos, vendas com vários itens e baixa automática do " +
       "estoque. Feito em JavaScript puro, sem frameworks, com o código organizado em camadas " +
-      "(dados, regras de negócio, interface e telas), testes unitários e CI com GitHub Actions.",
+      "(dados, regras de negócio, interface e telas), testes unitários e deploy automático no GitHub Pages só quando os testes passam.",
     highlights: [
       "CRUD completo de clientes e produtos, com busca",
       "Vendas com vários itens e baixa automática do estoque",
