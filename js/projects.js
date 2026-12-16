@@ -196,7 +196,7 @@ const PROJECTS = [
     description:
       "Sistema com cadastro de clientes e produtos, vendas com vários itens e baixa automática do " +
       "estoque. Feito em JavaScript puro, sem frameworks, com o código organizado em camadas " +
-      "(dados, regras de negócio, interface e telas), testes unitários e CI/CD com GitHub Actions.",
+      "(dados, regras de negócio, interface e telas), testes unitários e CI com GitHub Actions.",
     highlights: [
       "CRUD completo de clientes e produtos, com busca",
       "Vendas com vários itens e baixa automática do estoque",

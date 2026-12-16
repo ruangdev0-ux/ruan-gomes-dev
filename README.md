@@ -1,6 +1,6 @@
 # Ruan Gomes.dev
 
-Portfólio de **Ruan Gomes** — Desenvolvedor de Software em formação | Análise e Desenvolvimento de Sistemas — Unifran · indo para o 3º semestre, em andamento · conclusão prevista: fev/2028 | C#/.NET, TypeScript/Node, PostgreSQL, APIs REST, testes automatizados e CI/CD. Busco estágio ou vaga júnior em desenvolvimento, suporte técnico ou QA e freelance técnico. Serviços pagos para empresas são pela Vortyx.
+Portfólio de **Ruan Gomes** — Desenvolvedor de Software em formação | Análise e Desenvolvimento de Sistemas — Unifran · indo para o 3º semestre, em andamento · conclusão prevista: fev/2028 | C#/.NET, TypeScript/Node, PostgreSQL, APIs REST, testes automatizados e CI. Busco estágio ou vaga júnior em desenvolvimento, suporte técnico ou QA e freelance técnico. 
 
 🔗 **Site publicado:** https://ruangdev0-ux.github.io/ruan-gomes-dev/
 
@@ -15,10 +15,10 @@ Reunir em um único link quem eu sou, o que busco, as tecnologias que uso, os pr
 | Seção | O que mostra |
 | --- | --- |
 | Início | Nome, headline Desenvolvedor de Software em formação, Análise e Desenvolvimento de Sistemas — Unifran · indo para o 3º semestre, em andamento · conclusão prevista: fev/2028, stack prioritária, objetivo, botões para projetos, GitHub e LinkedIn e contador de 14 projetos publicados |
-| Sobre | Desenvolvedor de Software em formação, Análise e Desenvolvimento de Sistemas — Unifran · indo para o 3º semestre, em andamento · conclusão prevista: fev/2028, objetivo, stack prioritária, experiência comercial de mais de 5 anos e resumo rápido |
-| Tecnologias | Foco em C#/.NET, TypeScript/Node, PostgreSQL, APIs REST, testes automatizados e CI/CD, indicando onde cada uma aparece (sem porcentagens) |
+| Sobre | Desenvolvedor de Software em formação, Análise e Desenvolvimento de Sistemas — Unifran · indo para o 3º semestre, em andamento · conclusão prevista: fev/2028, objetivo, stack prioritária, experiência comercial em atendimento ao público, vendas, negociação e pós-venda, com uso de sistemas no dia a dia, e resumo rápido |
+| Tecnologias | Foco em C#/.NET, TypeScript/Node, PostgreSQL, APIs REST, testes automatizados e CI, indicando onde cada uma aparece (sem porcentagens) |
 | Projetos | Destaques pessoais: StockCore API (90 testes), TeamTasks API (70 testes), Dashboard de Interessados, Aplicativo de Agenda, SalesFlow e, por último, Site institucional e demonstrações interativas — projeto próprio: Desenvolvi site responsivo e 24 demonstrações de sistemas, com dados fictícios declarados, como projeto próprio; depois Ordena e Prateleira, SkyCast, Trilha Devs — Login e Demo PDV, com descrição, tecnologias e links |
-| Experiência | Site institucional e demonstrações interativas — projeto próprio: Desenvolvi site responsivo e 24 demonstrações de sistemas, com dados fictícios declarados, como projeto próprio, e experiência comercial de mais de 5 anos como diferencial de atendimento, comunicação, entendimento de necessidades e sistemas de gestão |
+| Experiência | Site institucional e demonstrações interativas — projeto próprio: Desenvolvi site responsivo e 24 demonstrações de sistemas, com dados fictícios declarados, como projeto próprio, e experiência comercial em atendimento ao público, vendas, negociação e pós-venda, com uso de sistemas no dia a dia, como diferencial de atendimento, comunicação, entendimento de necessidades e sistemas de gestão |
 | Formação | Análise e Desenvolvimento de Sistemas — Unifran · indo para o 3º semestre, em andamento · conclusão prevista: fev/2028, e certificados com link para a credencial |
 | Contato | LinkedIn, GitHub e e-mail como canais principais, Instagram como secundário, mais um botão para copiar o e-mail |
 
