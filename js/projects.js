@@ -321,3 +321,31 @@ const PROJECTS = [
     githubUrl: "",
   },
 --------------------------------------------------------------------- */
+
+/* Ordem visual dos cards: destaques primeiro (StockCore, TeamTasks,
+   Dashboard/Agenda e SalesFlow), site e demonstrações por último
+   entre os destaques; Radar e SkyCast fora dos destaques. */
+const PROJECT_DISPLAY_ORDER = [
+  "StockCore",
+  "TeamTasks",
+  "interessados",
+  "Agenda",
+  "SalesFlow",
+  "Site e",
+  "Construtora",
+  "Clínica",
+  "Ordena",
+  "Radar",
+  "SkyCast",
+  "Trilha",
+  "Demo PDV",
+];
+PROJECTS.sort((a, b) => {
+  const rank = (project) => {
+    const index = PROJECT_DISPLAY_ORDER.findIndex((key) =>
+      project.name.includes(key)
+    );
+    return index === -1 ? PROJECT_DISPLAY_ORDER.length : index;
+  };
+  return rank(a) - rank(b);
+});
