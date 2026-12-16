@@ -97,8 +97,12 @@ Ainda não há currículo publicado. Quando houver um PDF atualizado e aprovado,
 - **StockCore API**, API REST de controle de estoque em C#/.NET, com 90 testes: [código](https://github.com/ruangdev0-ux/stockcore-api)
 - **TeamTasks API**, API REST de tarefas e equipes em TypeScript/Node, com 70 testes: [código](https://github.com/ruangdev0-ux/teamtasks-api)
 - **Radar Vortyx**, demonstração de prospecção de clientes com dados fictícios: [demonstração](https://ruangdev0-ux.github.io/radar-vortyx/) · [código](https://github.com/ruangdev0-ux/radar-vortyx)
-- **Vortyx — 20 demonstrações**, site do meu projeto próprio com demonstrações interativas de dados fictícios: [site](https://somosvortyx.com.br) · [código](https://github.com/ruangdev0-ux/vortyx-site)
+- **Vortyx — 24 demonstrações**, site do meu projeto próprio com demonstrações interativas de dados fictícios: [site](https://somosvortyx.com.br) · [código](https://github.com/ruangdev0-ux/vortyx-site)
 
+- **Construtora interativa — Residencial Mirante** — fachada por andar, planta e maquete 3D profissional, com dados fictícios: https://somosvortyx.com.br/demonstracoes/construtora/
+- **Agenda Vortyx** — aplicativo de agenda e atendimento, com dados fictícios: https://somosvortyx.com.br/demonstracoes/aplicativo/
+- **Clínica Lume — Odontologia** — clínica fictícia com agendamento simulado: https://somosvortyx.com.br/demonstracoes/clinica/
+- **Painel de interessados** — funil, conversas e acompanhamento, com dados fictícios: https://somosvortyx.com.br/demonstracoes/dashboard-leads/
 - **SalesFlow**, sistema web de gestão comercial: [demonstração](https://ruangdev0-ux.github.io/salesflow/) · [código](https://github.com/ruangdev0-ux/salesflow)
 - **Ordena** e **Prateleira**, protótipos SaaS da Vortyx com dados fictícios: [Ordena](https://somosvortyx.com.br/demonstracoes/saas/central-atendimento/) · [Prateleira](https://somosvortyx.com.br/demonstracoes/saas/pedidos-estoque/)
 - **SkyCast**, aplicação web de previsão do tempo: [demonstração](https://ruangdev0-ux.github.io/skycast/) · [código](https://github.com/ruangdev0-ux/skycast)
