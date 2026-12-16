@@ -42,7 +42,7 @@ const PROJECTS = [
     category: "API REST de controle de estoque · C# e .NET 8",
     status: "Publicado",
     description:
-      "Projeto pessoal de back-end: API de estoque com entradas e saídas, estornos, estoque mínimo, " +
+      "Projeto próprio de back-end: API de estoque com entradas e saídas, estornos, estoque mínimo, " +
       "alertas e relatórios, em arquitetura em camadas com Entity Framework Core e PostgreSQL.",
     highlights: [
       "Saldo nunca negativo, com a regra no domínio e no banco",
@@ -69,7 +69,7 @@ const PROJECTS = [
     category: "API REST de tarefas e equipes · TypeScript e Node.js",
     status: "Publicado",
     description:
-      "Projeto pessoal de back-end: API com usuários, equipes, projetos e tarefas, papéis e permissões, " +
+      "Projeto próprio de back-end: API com usuários, equipes, projetos e tarefas, papéis e permissões, " +
       "fluxo de status e histórico, com Express e PostgreSQL.",
     highlights: [
       "Autenticação com JWT e senhas com bcrypt",
@@ -331,7 +331,7 @@ const PROJECT_DISPLAY_ORDER = [
   "interessados",
   "Agenda",
   "SalesFlow",
-  "Site e",
+  "Site institucional",
   "Construtora",
   "Clínica",
   "Ordena",
