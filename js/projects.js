@@ -92,6 +92,8 @@ const PROJECTS = [
   // ---------------------------------------------------------------
   {
     name: "Radar Vortyx",
+    image: "assets/images/radar-prospeccao.svg",
+    imageAlt: "Capa neutra de radar de prospecção, com prioridades e lembretes",
     featured: false,
     category: "Demonstração de prospecção de clientes · HTML, CSS e JavaScript",
     status: "Publicado",
@@ -116,6 +118,8 @@ const PROJECTS = [
   // ---------------------------------------------------------------
   {
     name: "Site institucional e demonstrações interativas — projeto próprio",
+    image: "assets/images/site-institucional-demos.svg",
+    imageAlt: "Capa neutra do site institucional e demonstrações interativas, projeto próprio",
     featured: true,
     category: "Site e demonstrações interativas · HTML, CSS, JavaScript e Three.js",
     status: "Publicado",
@@ -139,7 +143,9 @@ const PROJECTS = [
 
   // ---------------------------------------------------------------
   {
-  name: "Construtora interativa — Residencial Mirante",    featured: false,
+  name: "Construtora interativa — Residencial Mirante",
+    image: "assets/images/construtora-interativa.svg",
+    imageAlt: "Capa neutra da Construtora interativa, com fachada de prédio por andar",    featured: false,
   category: "Demonstração pública · fachada por andar, planta e maquete 3D",
   status: "Demonstração",
   description: "Demonstração pública com dados fictícios: fachada clicável andar por andar, planta da unidade e maquete 3D profissional para explorar o empreendimento. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
@@ -148,7 +154,9 @@ const PROJECTS = [
   demoUrl: "https://somosvortyx.com.br/demonstracoes/construtora/",
   demoLabel: "Ver demonstração" },
 {
-  name: "Aplicativo de Agenda",    featured: true,
+  name: "Aplicativo de Agenda",
+    image: "assets/images/aplicativo-agenda.svg",
+    imageAlt: "Capa neutra do Aplicativo de Agenda, com calendário e confirmações",    featured: true,
   category: "Aplicativo de agenda e atendimento · demonstração pública",
   status: "Demonstração",
   description: "Aplicativo de agenda com dados fictícios: compromissos do dia, confirmações, faltas e acompanhamento de retornos em uma tela só. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
@@ -157,7 +165,9 @@ const PROJECTS = [
   demoUrl: "https://somosvortyx.com.br/demonstracoes/aplicativo/",
   demoLabel: "Ver demonstração" },
 {
-  name: "Clínica Lume — Odontologia",    featured: false,
+  name: "Clínica Lume — Odontologia",
+    image: "assets/images/clinica-odontologica.svg",
+    imageAlt: "Capa neutra de clínica odontológica, com tratamentos e agendamento",    featured: false,
   category: "Demonstração pública · clínica odontológica fictícia",
   status: "Demonstração",
   description: "Página de clínica odontológica fictícia, com tratamentos, equipe, convênios, depoimentos e agendamento simulado. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
@@ -166,7 +176,9 @@ const PROJECTS = [
   demoUrl: "https://somosvortyx.com.br/demonstracoes/clinica/",
   demoLabel: "Ver demonstração" },
 {
-  name: "Painel de interessados",    featured: true,
+  name: "Painel de interessados",
+    image: "assets/images/painel-interessados.svg",
+    imageAlt: "Capa neutra do Painel de interessados, com funil de acompanhamento",    featured: true,
   category: "Demonstração pública · funil, conversas e acompanhamento",
   status: "Demonstração",
   description: "Painel com dados fictícios para acompanhar interessados: funil por etapa, origem dos contatos, conversas e retornos pendentes. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
