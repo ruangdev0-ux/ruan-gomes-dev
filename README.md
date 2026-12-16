@@ -1,6 +1,6 @@
 # Ruan Gomes.dev
 
-Portfólio de **Ruan Gomes** — Em transição para tecnologia | Estudante de ADS, indo para o 3º semestre (Unifran, em andamento e sem data de conclusão) | C#/.NET, TypeScript/Node, PostgreSQL, APIs REST, testes automatizados e CI/CD. Busco estágio ou vaga júnior em desenvolvimento, suporte técnico ou QA: presencial/híbrido somente em Passos/MG e remoto para todo o Brasil.
+Portfólio de **Ruan Gomes** — Desenvolvedor de Software em formação | Análise e Desenvolvimento de Sistemas — Unifran · indo para o 3º semestre, em andamento · conclusão prevista: fev/2028 | C#/.NET, TypeScript/Node, PostgreSQL, APIs REST, testes automatizados e CI/CD. Busco estágio ou vaga júnior em desenvolvimento, suporte técnico ou QA: presencial/híbrido somente em Passos/MG e remoto para todo o Brasil.
 
 🔗 **Site publicado:** https://ruangdev0-ux.github.io/ruan-gomes-dev/
 
@@ -14,12 +14,12 @@ Reunir em um único link quem eu sou, o que busco, as tecnologias que uso, os pr
 
 | Seção | O que mostra |
 | --- | --- |
-| Início | Nome, headline de transição para tecnologia, ADS indo para o 3º semestre, stack prioritária, objetivo, botões para projetos, GitHub e LinkedIn e contador de 14 projetos publicados |
-| Sobre | Transição para tecnologia, ADS em andamento indo para o 3º semestre sem data de conclusão, objetivo, stack prioritária, experiência comercial de mais de 5 anos e resumo rápido |
+| Início | Nome, headline Desenvolvedor de Software em formação, Análise e Desenvolvimento de Sistemas — Unifran · indo para o 3º semestre, em andamento · conclusão prevista: fev/2028, stack prioritária, objetivo, botões para projetos, GitHub e LinkedIn e contador de 14 projetos publicados |
+| Sobre | Desenvolvedor de Software em formação, Análise e Desenvolvimento de Sistemas — Unifran · indo para o 3º semestre, em andamento · conclusão prevista: fev/2028, objetivo, stack prioritária, experiência comercial de mais de 5 anos e resumo rápido |
 | Tecnologias | Foco em C#/.NET, TypeScript/Node, PostgreSQL, APIs REST, testes automatizados e CI/CD, indicando onde cada uma aparece (sem porcentagens) |
-| Projetos | Destaques: StockCore API (90 testes), TeamTasks API (70 testes), Radar Vortyx e Vortyx com 24 demonstrações; novidades com cards ligando demonstrações públicas, em portfólio pessoal separado da Vortyx, sem preço nem chamada de venda: construtora interativa com fachada por andar e maquete 3D profissional, aplicativo Agenda Vortyx, clínica Lume e painel de interessados; depois SalesFlow, Ordena e Prateleira, SkyCast, Trilha Devs — Login e Demo PDV, com descrição, tecnologias e links |
-| Experiência | Vortyx como projeto próprio, sem clientes ou resultados inventados, e experiência comercial de mais de 5 anos como diferencial de atendimento, comunicação, entendimento de necessidades e sistemas de gestão |
-| Formação | Análise e Desenvolvimento de Sistemas (ADS) em andamento na Unifran, indo para o 3º semestre e sem data de conclusão, e certificados com link para a credencial |
+| Projetos | Destaques pessoais: StockCore API (90 testes), TeamTasks API (70 testes), Dashboard de Interessados, Aplicativo de Agenda, Construtora e Clínica; Site institucional e demonstrações interativas — projeto pessoal: Desenvolvi site responsivo e 24 demonstrações de sistemas para uma empresa de tecnologia, com dados fictícios declarados; depois SalesFlow, Ordena e Prateleira, SkyCast, Trilha Devs — Login e Demo PDV, com descrição, tecnologias e links |
+| Experiência | Site institucional e demonstrações interativas — projeto pessoal: Desenvolvi site responsivo e 24 demonstrações de sistemas para uma empresa de tecnologia, com dados fictícios declarados, e experiência comercial de mais de 5 anos como diferencial de atendimento, comunicação, entendimento de necessidades e sistemas de gestão |
+| Formação | Análise e Desenvolvimento de Sistemas — Unifran · indo para o 3º semestre, em andamento · conclusão prevista: fev/2028, e certificados com link para a credencial |
 | Contato | LinkedIn, GitHub e e-mail como canais principais, Instagram como secundário, mais um botão para copiar o e-mail |
 
 Também inclui:
