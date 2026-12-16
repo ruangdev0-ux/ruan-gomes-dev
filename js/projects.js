@@ -115,12 +115,12 @@ const PROJECTS = [
   // Projeto 04 · Vortyx — 24 demonstrações (projeto principal)
   // ---------------------------------------------------------------
   {
-    name: "Site institucional e demonstrações interativas — projeto pessoal",
-    featured: false,
+    name: "Site institucional e demonstrações interativas — projeto próprio",
+    featured: true,
     category: "Site e demonstrações interativas · HTML, CSS, JavaScript e Three.js",
     status: "Publicado",
     description:
-      "Desenvolvi site responsivo e 24 demonstrações de sistemas para uma empresa de tecnologia, " +
+      "Desenvolvi site responsivo e 24 demonstrações de sistemas como projeto próprio, " +
       "com dados fictícios declarados. " +
       "Responsivo e acessível, sem clientes ou resultados inventados.",
     highlights: [
@@ -139,7 +139,7 @@ const PROJECTS = [
 
   // ---------------------------------------------------------------
   {
-  name: "Construtora interativa — Residencial Mirante",    featured: true,
+  name: "Construtora interativa — Residencial Mirante",    featured: false,
   category: "Demonstração pública · fachada por andar, planta e maquete 3D",
   status: "Demonstração",
   description: "Demonstração pública com dados fictícios: fachada clicável andar por andar, planta da unidade e maquete 3D profissional para explorar o empreendimento. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
@@ -157,7 +157,7 @@ const PROJECTS = [
   demoUrl: "https://somosvortyx.com.br/demonstracoes/aplicativo/",
   demoLabel: "Ver demonstração" },
 {
-  name: "Clínica Lume — Odontologia",    featured: true,
+  name: "Clínica Lume — Odontologia",    featured: false,
   category: "Demonstração pública · clínica odontológica fictícia",
   status: "Demonstração",
   description: "Página de clínica odontológica fictícia, com tratamentos, equipe, convênios, depoimentos e agendamento simulado. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
@@ -178,7 +178,7 @@ const PROJECTS = [
   // ---------------------------------------------------------------
   {
     name: "SalesFlow",
-    featured: false,
+    featured: true,
     category: "Sistema web de gestão comercial · JavaScript puro",
     status: "Publicado",
     description:
@@ -206,7 +206,7 @@ const PROJECTS = [
   {
     name: "Ordena e Prateleira",
     count: 2,
-    category: "Ordena + Prateleira — 2 protótipos SaaS · Vortyx · dados fictícios",
+    category: "Ordena + Prateleira — 2 protótipos SaaS · dados fictícios declarados",
     status: "Demonstração",
     description:
       "Dois protótipos de SaaS que rodam inteiramente no navegador, com empresas, pessoas e números " +
