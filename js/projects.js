@@ -96,7 +96,7 @@ const PROJECTS = [
     category: "Demonstração de prospecção de clientes · HTML, CSS e JavaScript",
     status: "Publicado",
     description:
-      "Demonstração pública do projeto pessoal Vortyx: interface de prospecção de clientes " +
+      "Demonstração pública: interface de prospecção de clientes " +
       "com dados fictícios, sem consultar uma base real e sem clientes ou resultados inventados.",
     highlights: [
       "Nota de prioridade e lista do dia",
@@ -115,7 +115,7 @@ const PROJECTS = [
   // Projeto 04 · Vortyx — 24 demonstrações (projeto principal)
   // ---------------------------------------------------------------
   {
-    name: "Vortyx — 24 demonstrações",
+    name: "Site institucional e demonstrações interativas — projeto pessoal",
     featured: false,
     category: "Site e demonstrações interativas · HTML, CSS, JavaScript e Three.js",
     status: "Publicado",
@@ -126,7 +126,7 @@ const PROJECTS = [
     highlights: [
       "24 demonstrações interativas com dados fictícios",
       "Protótipos SaaS Ordena e Prateleira",
-    "Novidades: construtora interativa com fachada por andar e maquete 3D, Agenda Vortyx, clínica Lume e painel de interessados",
+    "Novidades: construtora interativa com fachada por andar e maquete 3D, Aplicativo de Agenda, clínica Lume e painel de interessados",
       "HTML, CSS e JavaScript sem frameworks e sem build",
       "Three.js servido localmente, com fallback sem WebGL",
       "Responsivo e acessível",
@@ -148,7 +148,7 @@ const PROJECTS = [
   demoUrl: "https://somosvortyx.com.br/demonstracoes/construtora/",
   demoLabel: "Ver demonstração" },
 {
-  name: "Agenda Vortyx",    featured: true,
+  name: "Aplicativo de Agenda",    featured: true,
   category: "Aplicativo de agenda e atendimento · demonstração pública",
   status: "Demonstração",
   description: "Aplicativo de agenda com dados fictícios: compromissos do dia, confirmações, faltas e acompanhamento de retornos em uma tela só. Card do portfólio pessoal, separado do site da Vortyx, sem preço e sem chamada de venda.",
