@@ -1,6 +1,6 @@
 # Ruan Gomes.dev
 
-Portfólio de **Ruan Gomes** — Desenvolvedor de Software em formação | Análise e Desenvolvimento de Sistemas — Unifran · indo para o 3º semestre, em andamento · conclusão prevista: fev/2028 | C#/.NET, TypeScript/Node, PostgreSQL, APIs REST, testes automatizados e CI/CD. Busco estágio ou vaga júnior em desenvolvimento, suporte técnico ou QA e freelance técnico: presencial/híbrido somente em Passos/MG e remoto para todo o Brasil. Serviços pagos para empresas são pela Vortyx.
+Portfólio de **Ruan Gomes** — Desenvolvedor de Software em formação | Análise e Desenvolvimento de Sistemas — Unifran · indo para o 3º semestre, em andamento · conclusão prevista: fev/2028 | C#/.NET, TypeScript/Node, PostgreSQL, APIs REST, testes automatizados e CI/CD. Busco estágio ou vaga júnior em desenvolvimento, suporte técnico ou QA e freelance técnico. Serviços pagos para empresas são pela Vortyx.
 
 🔗 **Site publicado:** https://ruangdev0-ux.github.io/ruan-gomes-dev/
 
