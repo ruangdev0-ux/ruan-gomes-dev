@@ -1,57 +1,190 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FechaCerto CRM — quem chamou, não se perde</title>
-<meta name="description" content="Projeto pessoal de CRM com funil de interessados testável no navegador. Marca e dados fictícios.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css"></head><body>
-<section class="hero" id="inicio">
-<header class="topo">
-<a class="marca" href="#inicio"><span class="marca-simbolo" aria-hidden="true">✓</span><span><strong>FECHACERTO</strong><small>CRM · PROJETO PESSOAL</small></span></a>
-<nav class="topo-links" id="menu" aria-label="Navegação"><a href="#funil">Funil</a><a href="#funil" data-nav-etapa="proposta">Propostas</a><a href="#funil" data-nav-etapa="fechado">Fechados</a></nav>
-<button class="botao botao-menu" id="btn-menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">☰</button>
-<button class="botao botao-destaque" id="btn-novo" type="button">+ Novo interessado</button>
-</header>
-<div class="hero-conteudo">
-<p class="selo-demo"><i></i> DEMONSTRAÇÃO FICTÍCIA · DADOS DE EXEMPLO</p>
-<h1>Quem chamou,<br><em>não se perde.</em></h1>
-<p class="hero-sub">Funil de interessados com etapa, valor, origem e próxima ação numa tela só. Arraste os cards, cadastre, filtre: os indicadores recalculam na hora, aqui no navegador.</p>
-<div class="hero-acoes"><button class="botao botao-destaque botao-grande" id="btn-testar" type="button">Testar fluxo →</button><a class="botao botao-vidro botao-grande" href="#funil">Ver o funil</a></div>
-<ul class="hero-dados"><li><strong>5</strong><span>etapas do funil</span></li><li><strong>1 clique</strong><span>para mover o card</span></li><li><strong>0</strong><span>interessados esquecidos</span></li></ul>
-</div></section>
-<main id="funil">
-<p class="rotulo">Painel de interessados</p>
-<h2 class="titulo">O funil inteiro, <em>sem planilha.</em></h2>
-<p class="intro">Clique nos indicadores para filtrar, arraste um card para outra etapa ou use as setas. Tudo funciona de verdade e fica salvo neste navegador.</p>
-<div class="guia"><strong>Teste em 30 segundos</strong><ol><li>Clique em “Testar fluxo” e salve o interessado preenchido.</li><li>Mova o card para “Proposta” e veja os indicadores mudarem.</li><li>Busque por um nome que não existe e limpe o filtro no estado vazio.</li></ol></div>
-<div class="kpis" id="kpis" aria-live="polite"></div>
-<section class="painel" aria-label="Funil de interessados">
-<div class="barra">
-<label class="busca"><span class="sr-only">Buscar interessado</span><input id="busca" type="search" placeholder="Buscar nome, empresa ou segmento…"></label>
-<select class="campo" id="filtro-origem" aria-label="Filtrar por origem"><option value="">Todas as origens</option></select>
-<span class="espaco"></span>
-<button class="botao" id="btn-exportar" type="button">Exportar CSV</button>
-</div>
-<div class="filtros" id="filtros-etapa" aria-label="Filtrar por etapa"></div>
-<p class="intro" id="resumo-lista" style="margin:16px 0"></p>
-<div class="kanban" id="kanban"></div>
-<div class="vazio" id="vazio" hidden><strong>Nenhum interessado aqui.</strong><p>Limpe a busca e os filtros ou cadastre um novo.</p><button class="botao botao-primario" id="btn-limpar" type="button">Limpar busca e filtros</button> <button class="botao" id="btn-vazio-novo" type="button">Cadastrar interessado</button></div>
-</section>
-</main>
-<footer><p>FechaCerto CRM — projeto pessoal de portfólio, marca e dados fictícios, salvos só neste navegador (localStorage), sem login e sem servidor. Foto: Unsplash.</p>
-<button class="link-botao" id="btn-restaurar" type="button">Restaurar dados de exemplo</button></footer>
-<dialog id="dialogo" aria-labelledby="dialogo-titulo"><form class="caixa" id="formulario" method="dialog" novalidate>
-<div class="dialogo-cabecalho"><h2 id="dialogo-titulo">Novo interessado</h2><button class="fechar" id="btn-fechar" type="button" aria-label="Fechar">×</button></div>
-<input type="hidden" id="campo-id">
-<label>Nome *<input id="campo-nome" type="text" placeholder="Ex.: Marina Costa" autocomplete="off"></label>
-<div class="duas"><label>Empresa *<input id="campo-empresa" type="text" placeholder="Ex.: Studio Costa" autocomplete="off"></label>
-<label>Segmento<input id="campo-segmento" type="text" placeholder="Ex.: Clínica, loja…" autocomplete="off"></label></div>
-<div class="duas"><label>Valor estimado (R$) *<input id="campo-valor" type="number" min="0" step="50" placeholder="2500"></label>
-<label>Origem<select id="campo-origem"><option>Instagram</option><option>Indicação</option><option>Google</option><option>WhatsApp</option><option>Site</option></select></label></div>
-<div class="duas"><label>Etapa<select id="campo-etapa"></select></label>
-<label>Próxima ação<input id="campo-acao" type="text" placeholder="Ex.: Ligar amanhã às 10h" autocomplete="off"></label></div>
-<p class="erro" id="erro" role="alert" hidden></p>
-<div class="acoes-form"><button class="botao" id="btn-cancelar" type="button">Cancelar</button><button class="botao botao-primario" type="submit">Salvar interessado</button></div>
-</form></dialog>
-<button class="toast" id="toast" type="button" hidden></button>
-<script src="app.js"></script></body></html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FechaCerto CRM — quem chamou, não se perde</title>
+  <meta name="description" content="Projeto pessoal de CRM com funil de interessados testável no navegador: arrastar e soltar, cadastro, filtros, indicadores e CSV. Marca e dados fictícios.">
+  <meta name="theme-color" content="#141b4d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffb454'/%3E%3Cpath d='M20 33l8 8 16-18' fill='none' stroke='%2320160a' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#funil">Pular para o funil de interessados</a>
+
+  <section class="hero" id="inicio">
+    <header class="topo">
+      <a class="marca" href="#inicio" aria-label="FechaCerto CRM — voltar ao início">
+        <span class="marca-simbolo" aria-hidden="true">✓</span>
+        <span><strong>FECHACERTO</strong><small>CRM · PROJETO PESSOAL</small></span>
+      </a>
+      <nav class="topo-links" id="menu" aria-label="Navegação principal">
+        <a href="#funil">Funil</a>
+        <a href="#funil" data-nav-etapa="proposta">Propostas</a>
+        <a href="#funil" data-nav-etapa="fechado">Fechados</a>
+      </nav>
+      <button class="botao botao-menu" id="btn-menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">☰</button>
+      <button class="botao botao-destaque" id="btn-novo" type="button">+ Novo interessado</button>
+    </header>
+
+    <div class="hero-conteudo">
+      <p class="selo-demo" data-reveal><i aria-hidden="true"></i> DEMONSTRAÇÃO FICTÍCIA · DADOS DE EXEMPLO</p>
+      <h1 data-reveal>Quem chamou,<br><em>não se perde.</em></h1>
+      <p class="hero-sub" data-reveal>Funil de interessados com etapa, valor, origem, contato e próxima ação numa tela só. Arraste os cards, cadastre, filtre: os indicadores recalculam na hora, aqui no navegador.</p>
+      <div class="hero-acoes" data-reveal>
+        <button class="botao botao-destaque botao-grande" id="btn-testar" type="button">Testar fluxo →</button>
+        <a class="botao botao-vidro botao-grande" href="#funil">Ver o funil</a>
+      </div>
+      <ul class="hero-dados" data-reveal>
+        <li><strong>5</strong><span>etapas do funil</span></li>
+        <li><strong>1 clique</strong><span>para mover o card</span></li>
+        <li><strong>0</strong><span>interessados esquecidos</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <main id="funil" tabindex="-1">
+    <p class="rotulo" data-reveal>Painel de interessados</p>
+    <h2 class="titulo" data-reveal>O funil inteiro, <em>sem planilha.</em></h2>
+    <p class="intro" data-reveal>Clique nos indicadores para filtrar, arraste um card para outra etapa ou use as setas. Tudo funciona de verdade e fica salvo neste navegador.</p>
+
+    <div class="guia" data-reveal>
+      <strong>Teste em 30 segundos</strong>
+      <ol>
+        <li>Clique em “Testar fluxo” e salve o interessado preenchido.</li>
+        <li>Mova o card para “Proposta” e veja os indicadores mudarem.</li>
+        <li>Busque por um nome que não existe e limpe o filtro no estado vazio.</li>
+      </ol>
+      <p class="guia-teclado">No teclado: <kbd>Tab</kbd> navega, <kbd>←</kbd> <kbd>→</kbd> movem o card focado de etapa, <kbd>Enter</kbd> edita e <kbd>Esc</kbd> fecha o formulário.</p>
+    </div>
+
+    <div class="alerta" id="alerta-armazenamento" role="alert" hidden>
+      <p id="alerta-texto"></p>
+      <div class="alerta-acoes">
+        <button class="botao" id="btn-alerta-exportar" type="button">Exportar CSV agora</button>
+        <button class="botao" id="btn-alerta-fechar" type="button">Entendi</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis" role="group" aria-label="Indicadores do funil (clique para filtrar)"></div>
+    <p class="sr-only" id="resumo-indicadores" aria-live="polite"></p>
+
+    <section class="painel" id="painel" aria-label="Funil de interessados" data-reveal>
+      <div class="barra">
+        <label class="busca">
+          <span class="sr-only">Buscar interessado</span>
+          <input id="busca" type="search" placeholder="Buscar nome, empresa, segmento ou contato…" autocomplete="off">
+        </label>
+        <select class="campo" id="filtro-origem" aria-label="Filtrar por origem">
+          <option value="">Todas as origens</option>
+        </select>
+        <span class="espaco" aria-hidden="true"></span>
+        <button class="botao" id="btn-exportar" type="button">Exportar CSV</button>
+      </div>
+
+      <div class="filtros" id="filtros-etapa" role="group" aria-label="Filtrar por etapa"></div>
+      <p class="resumo-lista" id="resumo-lista" aria-live="polite"></p>
+
+      <div class="skeleton" id="skeleton" hidden aria-hidden="true">
+        <div class="skeleton-coluna"><span></span><span></span><span></span></div>
+        <div class="skeleton-coluna"><span></span><span></span></div>
+        <div class="skeleton-coluna"><span></span><span></span><span></span></div>
+        <div class="skeleton-coluna"><span></span></div>
+        <div class="skeleton-coluna"><span></span><span></span></div>
+      </div>
+
+      <div class="kanban" id="kanban"></div>
+
+      <div class="vazio" id="vazio" hidden>
+        <span class="vazio-icone" aria-hidden="true">◎</span>
+        <strong>Nenhum interessado aqui.</strong>
+        <p>Limpe a busca e os filtros ou cadastre um novo interessado para começar.</p>
+        <div class="vazio-acoes">
+          <button class="botao botao-primario" id="btn-limpar" type="button">Limpar busca e filtros</button>
+          <button class="botao" id="btn-vazio-novo" type="button">Cadastrar interessado</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>FechaCerto CRM — projeto pessoal de portfólio, marca e dados fictícios, salvos só neste navegador (localStorage), sem login e sem servidor. Foto: Unsplash.</p>
+    <button class="link-botao" id="btn-restaurar" type="button">Restaurar dados de exemplo</button>
+  </footer>
+
+  <dialog id="dialogo" aria-labelledby="dialogo-titulo">
+    <form class="caixa" id="formulario" method="dialog" novalidate>
+      <div class="dialogo-cabecalho">
+        <h2 id="dialogo-titulo">Novo interessado</h2>
+        <button class="fechar" id="btn-fechar" type="button" aria-label="Fechar formulário">×</button>
+      </div>
+      <input type="hidden" id="campo-id">
+
+      <label>Nome *
+        <input id="campo-nome" type="text" placeholder="Ex.: Marina Costa" autocomplete="off" maxlength="80" data-foco-inicial aria-describedby="ajuda-nome">
+        <small class="ajuda" id="ajuda-nome" hidden></small>
+      </label>
+
+      <div class="duas">
+        <label>Empresa *
+          <input id="campo-empresa" type="text" placeholder="Ex.: Studio Costa" autocomplete="off" maxlength="100" aria-describedby="ajuda-empresa">
+          <small class="ajuda" id="ajuda-empresa" hidden></small>
+        </label>
+        <label>Segmento
+          <input id="campo-segmento" type="text" placeholder="Ex.: Clínica, loja…" autocomplete="off" maxlength="60">
+        </label>
+      </div>
+
+      <div class="duas">
+        <label>Valor estimado (R$) *
+          <input id="campo-valor" type="text" inputmode="decimal" placeholder="Ex.: 2.500,00" autocomplete="off" aria-describedby="ajuda-valor">
+          <small class="ajuda" id="ajuda-valor" hidden></small>
+        </label>
+        <label>Origem
+          <select id="campo-origem">
+            <option>Instagram</option>
+            <option>Indicação</option>
+            <option>Google</option>
+            <option>WhatsApp</option>
+            <option>Site</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="duas">
+        <label>Contato (e-mail ou telefone com DDD)
+          <input id="campo-contato" type="text" placeholder="Ex.: (35) 99999-0000" autocomplete="off" maxlength="80" aria-describedby="ajuda-contato">
+          <small class="ajuda" id="ajuda-contato" hidden></small>
+        </label>
+        <label>Etapa
+          <select id="campo-etapa"></select>
+        </label>
+      </div>
+
+      <label>Próxima ação
+        <input id="campo-acao" type="text" placeholder="Ex.: Ligar amanhã às 10h" autocomplete="off" maxlength="120">
+      </label>
+
+      <p class="erro" id="erro" role="alert" hidden></p>
+
+      <div class="acoes-form">
+        <button class="botao" id="btn-cancelar" type="button">Cancelar</button>
+        <button class="botao botao-primario" id="btn-salvar" type="submit">Salvar interessado</button>
+      </div>
+    </form>
+  </dialog>
+
+  <button class="toast" id="toast" type="button" hidden></button>
+  <p class="sr-only" id="anunciador" aria-live="polite" aria-atomic="true"></p>
+
+  <!-- Scripts clássicos em ordem: núcleo, acessibilidade, movimento, interface.
+       Sem ES modules para o projeto abrir direto do disco (file://). -->
+  <script src="js/core.js"></script>
+  <script src="js/a11y.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,98 +1,585 @@
+/*
+ * Farol Prospecção — interface (app.js)
+ *
+ * Camada fina de DOM sobre js/core.js (domínio + persistência),
+ * js/a11y.js (foco/anúncios/atalhos) e js/motion.js (reveal/loading).
+ * Scripts clássicos em ordem no index.html: funciona em file://,
+ * sem servidor e sem bundler.
+ *
+ * No Node, este arquivo apenas reexporta o núcleo — os testes antigos
+ * que faziam require("../app.js") continuam valendo.
+ */
 "use strict";
-const STATUS=[["novo","Novo"],["contatado","Contatado"],["respondeu","Respondeu"],["reuniao","Reunião marcada"],["descartado","Descartado"]];
-const rotuloStatus=s=>(STATUS.find(x=>x[0]===s)||[])[1]||s;
-const SINAIS={"sem-site":["Sem site próprio",38],"site-antigo":["Site antigo / difícil no celular",30],"instagram-ativo":["Instagram ativo, sem catálogo",26],"indicacao":["Indicação de conhecido",34]};
-const escapar=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function nota(p){let n=30+(SINAIS[p.sinais]?SINAIS[p.sinais][1]:10);if(p.status==="respondeu")n+=18;if(p.status==="reuniao")n+=10;if(p.retornoEm<=0&&p.status!=="descartado")n+=8;if(p.status==="descartado")n=5;return Math.max(0,Math.min(100,n))}
-function ordenar(lista){return[...lista].sort((a,b)=>((a.retornoEm<=0?0:1)-(b.retornoEm<=0?0:1))||nota(b)-nota(a)||a.retornoEm-b.retornoEm)}
-function filtrar(lista,{busca="",status="",segmento=""}={}){const b=busca.trim().toLowerCase();return ordenar(lista.filter(p=>{
-if(status==="retorno"&&!(p.retornoEm<=0&&p.status!=="descartado"))return false;
-if(status&&status!=="retorno"&&p.status!==status)return false;
-if(segmento&&p.segmento!==segmento)return false;
-return!b||[p.empresa,p.segmento,p.cidade].join(" ").toLowerCase().includes(b)}))}
-function validar(p){if(!String(p.empresa||"").trim())return"Informe a empresa.";if(!String(p.segmento||"").trim())return"Informe o segmento.";if(!STATUS.some(s=>s[0]===p.status))return"Escolha um status válido.";return""}
-function mensagemPara(p){const gancho={"sem-site":"vi que vocês ainda não têm um site próprio para apresentar o trabalho e receber pedidos","site-antigo":"vi que o site de vocês está difícil de usar no celular, e é por lá que a maioria dos clientes chega","instagram-ativo":"vi o Instagram de vocês bem ativo, mas sem um catálogo organizado para o cliente pedir","indicacao":"me indicaram vocês como referência no segmento"}[p.sinais]||"conheci o trabalho de vocês";
-return`Olá, tudo bem? Sou o Ruan, trabalho com sites e soluções web para empresas. Pesquisando ${p.segmento.toLowerCase()} em ${p.cidade||"sua cidade"}, ${gancho}.\n\nPosso te mostrar em 2 minutos como a ${p.empresa} ficaria com uma página profissional e pedidos chegando direto no WhatsApp? Sem compromisso.`}
-function paraCSV(lista){const esc=v=>`"${String(v??"").replace(/"/g,'""')}"`;return["empresa;segmento;cidade;status;nota;retorno_em_dias;sinal",...lista.map(p=>[p.empresa,p.segmento,p.cidade,rotuloStatus(p.status),nota(p),p.retornoEm,SINAIS[p.sinais]?SINAIS[p.sinais][0]:p.sinais].map(esc).join(";"))].join("\n")}
-function exemplos(){return[
-{id:"p1",empresa:"Padaria Trigo Real",segmento:"Alimentação",cidade:"Passos/MG",status:"novo",retornoEm:0,sinais:"sem-site"},
-{id:"p2",empresa:"Clínica Sorriso Pleno",segmento:"Clínica",cidade:"Passos/MG",status:"respondeu",retornoEm:0,sinais:"site-antigo"},
-{id:"p3",empresa:"Loja Vest Bem",segmento:"Varejo",cidade:"Franca/SP",status:"contatado",retornoEm:2,sinais:"instagram-ativo"},
-{id:"p4",empresa:"Oficina do Zé",segmento:"Automotivo",cidade:"Passos/MG",status:"novo",retornoEm:4,sinais:"sem-site"},
-{id:"p5",empresa:"Imobiliária Horizonte",segmento:"Imobiliária",cidade:"Ribeirão Preto/SP",status:"reuniao",retornoEm:1,sinais:"indicacao"},
-{id:"p6",empresa:"Salão Bela Forma",segmento:"Beleza",cidade:"Passos/MG",status:"contatado",retornoEm:0,sinais:"instagram-ativo"},
-{id:"p7",empresa:"Mercado Bom Preço",segmento:"Mercado",cidade:"São Sebastião do Paraíso/MG",status:"novo",retornoEm:7,sinais:"site-antigo"},
-{id:"p8",empresa:"Academia Corpo Livre",segmento:"Academia",cidade:"Passos/MG",status:"descartado",retornoEm:7,sinais:"sem-site"}]}
-if(typeof module!=="undefined")module.exports={STATUS,SINAIS,nota,ordenar,filtrar,validar,mensagemPara,paraCSV,exemplos};
-if(typeof document!=="undefined"){
-const $=s=>document.querySelector(s);const CHAVE="farol-prospeccao-v1";
-let lista;try{lista=JSON.parse(localStorage.getItem(CHAVE))||exemplos()}catch(e){lista=exemplos()}
-let filtroStatus="",selecionadoId=null;
-const salvar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(lista))}catch(e){}};
-let toastTimer;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3400)}
-$("#toast").onclick=()=>$("#toast").hidden=true;
-$("#btn-menu").onclick=()=>{const m=$("#menu");$("#btn-menu").setAttribute("aria-expanded",m.classList.toggle("aberto"))};
-document.querySelectorAll("#menu a").forEach(a=>a.onclick=()=>{$("#menu").classList.remove("aberto");if(a.dataset.navFiltro){filtroStatus=a.dataset.navFiltro;render()}});
-$("#campo-status").innerHTML=STATUS.map(([v,r])=>`<option value="${v}">${r}</option>`).join("");
-function selecionado(){return lista.find(p=>p.id===selecionadoId)||ordenar(lista.filter(p=>p.status!=="descartado"))[0]||lista[0]}
-function render(){
-const segs=[...new Set(lista.map(p=>p.segmento))].sort();const segAtual=$("#filtro-segmento").value;
-$("#filtro-segmento").innerHTML='<option value="">Todos os segmentos</option>'+segs.map(s=>`<option ${s===segAtual?"selected":""}>${escapar(s)}</option>`).join("");
-const hoje=lista.filter(p=>p.retornoEm<=0&&p.status!=="descartado").length;
-$("#kpis").innerHTML=[["retorno",hoje,"retornos vencendo hoje"],["novo",lista.filter(p=>p.status==="novo").length,"ainda não abordados"],["respondeu",lista.filter(p=>p.status==="respondeu").length,"responderam"],["reuniao",lista.filter(p=>p.status==="reuniao").length,"reuniões marcadas"]].map(([f,v,r],i)=>`<button type="button" class="kpi ${i===0?"destaque":""}" data-kpi="${f}"><b>${v}</b><span>${r}</span></button>`).join("");
-document.querySelectorAll("[data-kpi]").forEach(b=>b.onclick=()=>{filtroStatus=b.dataset.kpi;render()});
-$("#filtros-status").innerHTML=[["","Todos"],["retorno","Retorno hoje"],...STATUS].map(([v,r])=>`<button type="button" data-status="${v}" class="${filtroStatus===v?"ativo":""}" aria-pressed="${filtroStatus===v}">${r}</button>`).join("");
-document.querySelectorAll("#filtros-status button").forEach(b=>b.onclick=()=>{filtroStatus=b.dataset.status;render()});
-const visiveis=filtrar(lista,{busca:$("#busca").value,status:filtroStatus,segmento:$("#filtro-segmento").value});
-$("#resumo-lista").textContent=`Mostrando ${visiveis.length} de ${lista.length} prospectos, retorno de hoje e maior nota primeiro.`;
-$("#vazio").hidden=visiveis.length>0;
-$("#prospectos").innerHTML=visiveis.map(p=>{const n=nota(p);return`<div class="item">
-<div class="nota ${n>=75?"alta":""}" aria-label="Nota de prioridade ${n}">${n}</div>
-<div><h3>${escapar(p.empresa)}</h3><p>${escapar(p.segmento)} · ${escapar(p.cidade||"cidade não informada")} · ${escapar(SINAIS[p.sinais]?SINAIS[p.sinais][0]:p.sinais)}</p>
-<span class="chip ${p.retornoEm<=0&&p.status!=="descartado"?"erro":""}">${p.status==="descartado"?"Descartado":p.retornoEm<=0?"Retorno hoje":"Retorno em "+p.retornoEm+" dia"+(p.retornoEm>1?"s":"")}</span>
-<span class="chip ok">${rotuloStatus(p.status)}</span></div>
-<div class="item-acoes">
-<select data-status-de="${p.id}" aria-label="Status de ${escapar(p.empresa)}">${STATUS.map(([v,r])=>`<option value="${v}" ${v===p.status?"selected":""}>${r}</option>`).join("")}</select>
-<button type="button" data-mensagem="${p.id}">Mensagem pronta</button>
-<button type="button" data-adiar="${p.id}">Adiar retorno +2d</button>
-<button type="button" data-editar="${p.id}">Editar</button>
-<button type="button" data-excluir="${p.id}">Excluir</button>
-</div></div>`}).join("");
-document.querySelectorAll("[data-status-de]").forEach(s=>s.onchange=()=>{const p=lista.find(x=>x.id===s.dataset.statusDe);p.status=s.value;if(s.value==="contatado"&&p.retornoEm<=0)p.retornoEm=2;render();toast(`${p.empresa}: ${rotuloStatus(p.status)}.`)});
-document.querySelectorAll("[data-mensagem]").forEach(b=>b.onclick=()=>{selecionadoId=b.dataset.mensagem;renderMensagem();document.querySelector("#mensagem").scrollIntoView({behavior:"smooth"})});
-document.querySelectorAll("[data-adiar]").forEach(b=>b.onclick=()=>{const p=lista.find(x=>x.id===b.dataset.adiar);p.retornoEm=Math.max(0,p.retornoEm)+2;render();toast(`Retorno de ${p.empresa} adiado para daqui a ${p.retornoEm} dias.`)});
-document.querySelectorAll("[data-editar]").forEach(b=>b.onclick=()=>abrir(b.dataset.editar));
-document.querySelectorAll("[data-excluir]").forEach(b=>b.onclick=()=>{const p=lista.find(x=>x.id===b.dataset.excluir);if(confirm(`Excluir ${p.empresa} da lista?`)){lista=lista.filter(x=>x.id!==p.id);if(selecionadoId===p.id)selecionadoId=null;render();toast("Prospecto excluído.")}});
-renderMensagem();salvar();
+
+if (typeof module !== "undefined" && module.exports && typeof document === "undefined") {
+  module.exports = require("./js/core.js");
 }
-function renderMensagem(){const p=selecionado();if(!p){$("#mensagem-para").textContent="Cadastre um prospecto para gerar a mensagem.";$("#mensagem-texto").value="";return}
-selecionadoId=p.id;$("#mensagem-para").innerHTML=`Para <b>${escapar(p.empresa)}</b> (${escapar(p.segmento)}, nota ${nota(p)}). Revise antes de enviar: nada sai daqui automaticamente.`;
-$("#mensagem-texto").value=mensagemPara(p);$("#mensagem-feedback").hidden=true}
-const dialogo=$("#dialogo");
-function abrir(id){const p=lista.find(x=>x.id===id);$("#dialogo-titulo").textContent=p?"Editar prospecto":"Novo prospecto";
-$("#campo-id").value=p?p.id:"";$("#campo-empresa").value=p?p.empresa:"";$("#campo-segmento").value=p?p.segmento:"";
-$("#campo-cidade").value=p?p.cidade||"":"";$("#campo-status").value=p?p.status:"novo";
-$("#campo-retorno").value=p?String([0,2,4,7].includes(p.retornoEm)?p.retornoEm:2):"0";$("#campo-sinais").value=p?p.sinais:"sem-site";
-$("#erro").hidden=true;if(typeof dialogo.showModal==="function")dialogo.showModal();else dialogo.setAttribute("open","")}
-function fechar(){if(dialogo.close)dialogo.close();else dialogo.removeAttribute("open")}
-$("#btn-novo").onclick=()=>abrir();$("#btn-vazio-novo").onclick=()=>abrir();
-$("#btn-fechar").onclick=fechar;$("#btn-cancelar").onclick=fechar;
-dialogo.addEventListener("click",e=>{if(e.target===dialogo)fechar()});
-$("#btn-testar").onclick=()=>{abrir();$("#campo-empresa").value="Padaria Trigo Real Teste";$("#campo-segmento").value="Alimentação";$("#campo-cidade").value="Passos/MG";toast("Preenchi um exemplo: salve e copie a mensagem pronta dele.")};
-$("#formulario").addEventListener("submit",e=>{e.preventDefault();
-const p={id:$("#campo-id").value||"p"+Date.now(),empresa:$("#campo-empresa").value.trim(),segmento:$("#campo-segmento").value.trim(),cidade:$("#campo-cidade").value.trim(),status:$("#campo-status").value,retornoEm:Number($("#campo-retorno").value),sinais:$("#campo-sinais").value};
-const erro=validar(p);if(erro){$("#erro").textContent=erro;$("#erro").hidden=false;return}
-const i=lista.findIndex(x=>x.id===p.id);if(i>=0)lista[i]=p;else lista.unshift(p);
-selecionadoId=p.id;filtroStatus="";$("#busca").value="";fechar();render();toast(`${p.empresa} salvo com nota ${nota(p)}.`)});
-$("#busca").addEventListener("input",render);$("#filtro-segmento").addEventListener("change",render);
-$("#btn-limpar").onclick=()=>{filtroStatus="";$("#busca").value="";$("#filtro-segmento").value="";render()};
-$("#btn-copiar").onclick=async()=>{const texto=$("#mensagem-texto").value;let ok=false;
-try{await navigator.clipboard.writeText(texto);ok=true}catch(e){$("#mensagem-texto").select();try{ok=document.execCommand("copy")}catch(e2){}}
-$("#mensagem-feedback").textContent=ok?"Mensagem copiada. Cole no WhatsApp ou Instagram, revise e envie você.":"Não consegui copiar automaticamente: o texto está selecionado, copie manualmente.";
-$("#mensagem-feedback").hidden=false;if(!ok)$("#mensagem-texto").select()};
-$("#btn-marcar-enviado").onclick=()=>{const p=selecionado();if(!p)return;p.status="contatado";p.retornoEm=2;render();$("#mensagem-feedback").textContent=`${p.empresa} marcado como contatado. Retorno em 2 dias.`;$("#mensagem-feedback").hidden=false;toast("Marcado como enviado. Retorno em 2 dias.")};
-$("#btn-regenerar").onclick=()=>{renderMensagem();toast("Mensagem gerada de novo a partir dos dados do prospecto.")};
-$("#btn-exportar").onclick=()=>{const blob=new Blob(["\ufeff"+paraCSV(ordenar(lista))],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="farol-prospectos.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);toast("CSV exportado com "+lista.length+" prospectos.")};
-$("#btn-restaurar").onclick=()=>{lista=exemplos();selecionadoId=null;filtroStatus="";$("#busca").value="";render();toast("Dados de exemplo restaurados.")};
-render();
+
+if (typeof document !== "undefined") {
+  (function () {
+    var Core = window.FarolCore;
+    var A11y = window.FarolA11y;
+    var Motion = window.FarolMotion;
+    if (!Core) return; /* sem núcleo não há o que renderizar */
+
+    var $ = function (s) { return document.querySelector(s); };
+    var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+    /* Storage seguro: em alguns contextos (file:// restrito, modo
+       privado antigo) acessar localStorage pode lançar. Nesse caso o
+       app roda em memória e avisa, em vez de quebrar. */
+    var storageMemoria = (function () {
+      var dados = {};
+      return {
+        getItem: function (k) { return Object.prototype.hasOwnProperty.call(dados, k) ? dados[k] : null; },
+        setItem: function (k, v) { dados[k] = String(v); },
+        removeItem: function (k) { delete dados[k]; }
+      };
+    })();
+    var storage = storageMemoria;
+    var storagePersistente = false;
+    try {
+      var teste = "__farol_teste__";
+      window.localStorage.setItem(teste, "1");
+      window.localStorage.removeItem(teste);
+      storage = window.localStorage;
+      storagePersistente = true;
+    } catch (e) { /* segue em memória */ }
+
+    var carregado = Core.carregar(storage);
+    var lista = carregado.lista;
+    var filtroStatus = "";
+    var selecionadoId = null;
+    var mensagemDeId = null; /* de quem é o texto atual da caixa */
+    var avisoPersistenciaMostrado = false;
+
+    /* ---------------- Toast + anúncios ---------------- */
+    var toastTimer = null;
+    function toast(mensagem, tipo) {
+      var t = $("#toast");
+      t.textContent = mensagem;
+      t.classList.toggle("erro-toast", tipo === "erro");
+      t.hidden = false;
+      if (A11y) A11y.anunciar($("#anuncio"), mensagem);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.hidden = true; }, tipo === "erro" ? 5600 : 3600);
+    }
+    $("#toast").addEventListener("click", function () { $("#toast").hidden = true; });
+
+    function persistir() {
+      if (!storagePersistente) {
+        if (!avisoPersistenciaMostrado) {
+          avisoPersistenciaMostrado = true;
+          toast("Este navegador não deixou salvar: as alterações valem só nesta sessão.", "erro");
+        }
+        Core.salvar(storage, lista);
+        return;
+      }
+      var resultado = Core.salvar(storage, lista);
+      if (!resultado.ok && !avisoPersistenciaMostrado) {
+        avisoPersistenciaMostrado = true;
+        toast(resultado.motivo === "quota"
+          ? "Sem espaço no navegador para salvar. Exporte o CSV e exclua prospectos antigos."
+          : "Não consegui salvar neste navegador. Exporte o CSV para não perder a lista.", "erro");
+      }
+    }
+
+    /* ---------------- Menu móvel ---------------- */
+    var btnMenu = $("#btn-menu");
+    function fecharMenu() {
+      $("#menu").classList.remove("aberto");
+      btnMenu.setAttribute("aria-expanded", "false");
+      btnMenu.setAttribute("aria-label", "Abrir menu");
+    }
+    btnMenu.addEventListener("click", function () {
+      var aberto = $("#menu").classList.toggle("aberto");
+      btnMenu.setAttribute("aria-expanded", String(aberto));
+      btnMenu.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
+    });
+    $$("#menu a").forEach(function (a) {
+      a.addEventListener("click", function () {
+        fecharMenu();
+        if (a.dataset.navFiltro) { filtroStatus = a.dataset.navFiltro; render(); }
+      });
+    });
+
+    /* ---------------- Seleção e mensagem ---------------- */
+    function selecionado() {
+      return lista.filter(function (p) { return p.id === selecionadoId; })[0] ||
+        Core.ordenar(lista.filter(function (p) { return p.status !== "descartado"; }))[0] ||
+        lista[0] || null;
+    }
+
+    function atualizarContagem() {
+      var textoAtual = $("#mensagem-texto").value;
+      var el = $("#mensagem-contagem");
+      el.textContent = textoAtual.length + " / " + Core.LIMITES.mensagem.max + " caracteres";
+      el.classList.toggle("limite", textoAtual.length > Core.LIMITES.mensagem.max);
+    }
+
+    function mostrarFeedback(mensagem, erro) {
+      var fb = $("#mensagem-feedback");
+      fb.textContent = mensagem;
+      fb.classList.toggle("erro-feedback", !!erro);
+      fb.hidden = false;
+    }
+    function esconderFeedback() { $("#mensagem-feedback").hidden = true; }
+
+    function renderMensagem(manterTexto) {
+      var p = selecionado();
+      if (!p) {
+        $("#mensagem-para").textContent = "Cadastre um prospecto para gerar a mensagem.";
+        $("#mensagem-texto").value = "";
+        atualizarContagem();
+        return;
+      }
+      selecionadoId = p.id;
+      var contato = p.contato ? " · contato: <b>" + Core.escapar(p.contato) + "</b>" : "";
+      $("#mensagem-para").innerHTML =
+        "Para <b>" + Core.escapar(p.empresa) + "</b> (" + Core.escapar(p.segmento) +
+        ", nota " + Core.nota(p) + ")" + contato +
+        ". Revise antes de enviar: nada sai daqui automaticamente.";
+      /* Mantém a edição manual só se o texto continua sendo do mesmo
+         prospecto; trocou a seleção (ou caixa vazia), gera de novo. */
+      if (!manterTexto || mensagemDeId !== p.id || !$("#mensagem-texto").value.trim()) {
+        $("#mensagem-texto").value = Core.mensagemPara(p);
+      }
+      mensagemDeId = p.id;
+      atualizarContagem();
+    }
+
+    /* ---------------- Render da lista ---------------- */
+    function badgeRetorno(p) {
+      if (p.status === "descartado") return "";
+      if (Core.retornoHoje(p)) return '<span class="badge badge-retorno-hoje">Retorno hoje</span>';
+      var dias = Number(p.retornoEm);
+      return '<span class="badge badge-retorno">Retorno em ' + dias +
+        (dias === 1 ? " dia" : " dias") + "</span>";
+    }
+
+    function cardHTML(p, indice) {
+      var n = Core.nota(p);
+      var faixa = Core.faixaNota(n);
+      var sinal = Core.SINAIS[p.sinais] ? Core.SINAIS[p.sinais][0] : p.sinais;
+      var contato = p.contato
+        ? ' · <span class="contato">' + Core.escapar(p.contato) + "</span>" : "";
+      var opcoes = Core.STATUS.map(function (s) {
+        return '<option value="' + s[0] + '"' +
+          (s[0] === p.status ? " selected" : "") + ">" + s[1] + "</option>";
+      }).join("");
+      return '' +
+      '<article class="item faixa-' + faixa +
+        (p.id === selecionadoId ? " selecionado" : "") +
+        (p.status === "descartado" ? " descartado" : "") + '">' +
+        '<div class="nota-wrap">' +
+          '<span class="posicao">' + (indice + 1) + "º do dia</span>" +
+          '<div class="nota ' + faixa + '" style="--nota:' + n + '" role="img" ' +
+            'aria-label="Nota de prioridade ' + n + ' de 100">' + n + "</div>" +
+          '<span class="nota-rotulo">prioridade</span>' +
+        "</div>" +
+        '<div class="item-corpo">' +
+          "<h3>" + Core.escapar(p.empresa) + "</h3>" +
+          "<p>" + Core.escapar(p.segmento) + " · " +
+            Core.escapar(p.cidade || "cidade não informada") + " · " +
+            Core.escapar(sinal) + contato + "</p>" +
+          '<div class="badges">' + badgeRetorno(p) +
+            '<span class="badge badge-status-' + p.status + '">' +
+              Core.escapar(Core.rotuloStatus(p.status)) + "</span>" +
+          "</div>" +
+        "</div>" +
+        '<div class="item-acoes">' +
+          '<select data-status-de="' + Core.escapar(p.id) + '" aria-label="Status de ' +
+            Core.escapar(p.empresa) + '">' + opcoes + "</select>" +
+          '<button type="button" class="acao-mensagem" data-mensagem="' +
+            Core.escapar(p.id) + '">Mensagem pronta</button>' +
+          '<div class="item-acoes-linha">' +
+            '<button type="button" data-adiar="' + Core.escapar(p.id) +
+              '" aria-label="Adiar retorno de ' + Core.escapar(p.empresa) +
+              ' em 2 dias">Adiar +2d</button>' +
+            '<button type="button" data-editar="' + Core.escapar(p.id) +
+              '" aria-label="Editar ' + Core.escapar(p.empresa) + '">Editar</button>' +
+          "</div>" +
+          '<button type="button" class="acao-excluir" data-excluir="' +
+            Core.escapar(p.id) + '" aria-label="Excluir ' +
+            Core.escapar(p.empresa) + '">Excluir</button>' +
+        "</div>" +
+      "</article>";
+    }
+
+    function render() {
+      /* Segmentos disponíveis (preserva a escolha atual) */
+      var segmentos = [];
+      lista.forEach(function (p) {
+        if (segmentos.indexOf(p.segmento) === -1) segmentos.push(p.segmento);
+      });
+      segmentos.sort(function (a, b) { return a.localeCompare(b, "pt-BR"); });
+      var segAtual = $("#filtro-segmento").value;
+      $("#filtro-segmento").innerHTML =
+        '<option value="">Todos os segmentos</option>' +
+        segmentos.map(function (s) {
+          return "<option" + (s === segAtual ? " selected" : "") + ">" +
+            Core.escapar(s) + "</option>";
+        }).join("");
+
+      /* KPIs */
+      var hoje = lista.filter(Core.retornoHoje).length;
+      var kpis = [
+        ["retorno", hoje, "retornos vencendo hoje"],
+        ["novo", lista.filter(function (p) { return p.status === "novo"; }).length, "ainda não abordados"],
+        ["respondeu", lista.filter(function (p) { return p.status === "respondeu"; }).length, "responderam"],
+        ["reuniao", lista.filter(function (p) { return p.status === "reuniao"; }).length, "reuniões marcadas"]
+      ];
+      $("#kpis").innerHTML = kpis.map(function (k, i) {
+        return '<button type="button" class="kpi' + (i === 0 ? " destaque" : "") +
+          (filtroStatus === k[0] ? " ativo" : "") + '" data-kpi="' + k[0] +
+          '" aria-pressed="' + (filtroStatus === k[0]) +
+          '" aria-label="Filtrar: ' + k[2] + ' (' + k[1] + ')">' +
+          '<b data-kpi-valor="' + k[1] + '">' + k[1] + "</b><span>" + k[2] + "</span></button>";
+      }).join("");
+      $$("[data-kpi]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          filtroStatus = filtroStatus === b.dataset.kpi ? "" : b.dataset.kpi;
+          render();
+        });
+      });
+      if (Motion) {
+        $$("[data-kpi-valor]").forEach(function (el) {
+          Motion.contarAte(el, Number(el.dataset.kpiValor));
+        });
+      }
+
+      /* Filtros de status */
+      var filtros = [["", "Todos"], ["retorno", "Retorno hoje"]].concat(Core.STATUS);
+      $("#filtros-status").innerHTML = filtros.map(function (f) {
+        return '<button type="button" data-status="' + f[0] + '"' +
+          (filtroStatus === f[0] ? ' class="ativo"' : "") +
+          ' aria-pressed="' + (filtroStatus === f[0]) + '">' + f[1] + "</button>";
+      }).join("");
+      $$("#filtros-status button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          filtroStatus = b.dataset.status;
+          render();
+        });
+      });
+
+      /* Lista do dia */
+      var visiveis = Core.filtrar(lista, {
+        busca: $("#busca").value,
+        status: filtroStatus,
+        segmento: $("#filtro-segmento").value
+      });
+      var resumo = "Mostrando " + visiveis.length + " de " + lista.length +
+        " prospectos, retorno de hoje e maior nota primeiro.";
+      $("#resumo-lista").textContent = resumo;
+      $("#vazio").hidden = visiveis.length > 0;
+      $("#prospectos").innerHTML = visiveis.map(cardHTML).join("");
+
+      $$("[data-status-de]").forEach(function (select) {
+        select.addEventListener("change", function () {
+          var p = lista.filter(function (x) { return x.id === select.dataset.statusDe; })[0];
+          if (!p) return;
+          p.status = select.value;
+          if (p.status === "contatado" && Number(p.retornoEm) <= 0) p.retornoEm = 2;
+          render();
+          toast(p.empresa + ": " + Core.rotuloStatus(p.status) +
+            (p.status === "contatado" ? ". Retorno em " + p.retornoEm + " dias." : "."));
+        });
+      });
+      $$("[data-mensagem]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          selecionadoId = b.dataset.mensagem;
+          esconderFeedback();
+          renderMensagem();
+          render(); /* atualiza o destaque do card selecionado */
+          if (Motion) Motion.rolarPara($("#mensagem"));
+          else $("#mensagem").scrollIntoView();
+        });
+      });
+      $$("[data-adiar]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var p = lista.filter(function (x) { return x.id === b.dataset.adiar; })[0];
+          if (!p) return;
+          p.retornoEm = Math.max(0, Number(p.retornoEm)) + 2;
+          render();
+          toast("Retorno de " + p.empresa + " adiado para daqui a " + p.retornoEm + " dias.");
+        });
+      });
+      $$("[data-editar]").forEach(function (b) {
+        b.addEventListener("click", function (e) { abrirDialogo(b.dataset.editar, e.currentTarget); });
+      });
+      $$("[data-excluir]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var p = lista.filter(function (x) { return x.id === b.dataset.excluir; })[0];
+          if (!p) return;
+          if (window.confirm("Excluir " + p.empresa + " da lista?")) {
+            lista = lista.filter(function (x) { return x.id !== p.id; });
+            if (selecionadoId === p.id) selecionadoId = null;
+            render();
+            toast("Prospecto excluído.");
+          }
+        });
+      });
+
+      renderMensagem(true);
+      persistir();
+    }
+
+    /* ---------------- Diálogo cadastrar/editar ---------------- */
+    var dialogo = $("#dialogo");
+    $("#campo-status").innerHTML = Core.STATUS.map(function (s) {
+      return '<option value="' + s[0] + '">' + s[1] + "</option>";
+    }).join("");
+
+    var campos = {
+      id: $("#campo-id"), empresa: $("#campo-empresa"),
+      segmento: $("#campo-segmento"), cidade: $("#campo-cidade"),
+      contato: $("#campo-contato"), status: $("#campo-status"),
+      retorno: $("#campo-retorno"), sinais: $("#campo-sinais")
+    };
+
+    function limparErros() {
+      $("#erro").hidden = true;
+      [campos.empresa, campos.segmento, campos.cidade, campos.contato].forEach(function (c) {
+        if (A11y) A11y.marcarInvalido(c, false);
+        else c.removeAttribute("aria-invalid");
+      });
+    }
+
+    function abrirDialogo(id, origem) {
+      var p = lista.filter(function (x) { return x.id === id; })[0] || null;
+      $("#dialogo-titulo").textContent = p ? "Editar prospecto" : "Novo prospecto";
+      campos.id.value = p ? p.id : "";
+      campos.empresa.value = p ? p.empresa : "";
+      campos.segmento.value = p ? p.segmento : "";
+      campos.cidade.value = p ? (p.cidade || "") : "";
+      campos.contato.value = p ? (p.contato || "") : "";
+      campos.status.value = p ? p.status : "novo";
+      campos.retorno.value = p
+        ? String(Core.RETORNOS.indexOf(Number(p.retornoEm)) !== -1 ? p.retornoEm : 2)
+        : "0";
+      campos.sinais.value = p ? p.sinais : "sem-site";
+      limparErros();
+      if (A11y) A11y.guardarFoco(origem);
+      if (typeof dialogo.showModal === "function") {
+        if (!dialogo.open) dialogo.showModal();
+      } else {
+        dialogo.setAttribute("open", "");
+      }
+      campos.empresa.focus();
+      if (p) campos.empresa.select();
+    }
+
+    function fecharDialogo() {
+      if (typeof dialogo.close === "function" && dialogo.open) dialogo.close();
+      else dialogo.removeAttribute("open");
+      if (A11y) A11y.restaurarFoco();
+    }
+
+    $("#btn-novo").addEventListener("click", function (e) { abrirDialogo(null, e.currentTarget); });
+    $("#btn-vazio-novo").addEventListener("click", function (e) { abrirDialogo(null, e.currentTarget); });
+    $("#btn-fechar").addEventListener("click", fecharDialogo);
+    $("#btn-cancelar").addEventListener("click", fecharDialogo);
+    dialogo.addEventListener("click", function (e) {
+      if (e.target === dialogo) fecharDialogo(); /* clique no fundo */
+    });
+    dialogo.addEventListener("cancel", function () {
+      /* Esc nativo do <dialog>: só devolve o foco */
+      if (A11y) setTimeout(A11y.restaurarFoco, 0);
+    });
+    if (A11y) A11y.escFecha(dialogo, fecharDialogo);
+
+    $("#btn-testar").addEventListener("click", function (e) {
+      abrirDialogo(null, e.currentTarget);
+      campos.empresa.value = "Padaria Trigo Real Teste";
+      campos.segmento.value = "Alimentação";
+      campos.cidade.value = "Passos/MG";
+      campos.contato.value = "@padariatrigo.real";
+      toast("Preenchi um exemplo: salve e copie a mensagem pronta dele.");
+    });
+
+    $("#formulario").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var p = {
+        id: campos.id.value || "p" + Date.now(),
+        empresa: campos.empresa.value.trim(),
+        segmento: campos.segmento.value.trim(),
+        cidade: campos.cidade.value.trim(),
+        contato: campos.contato.value.trim(),
+        status: campos.status.value,
+        retornoEm: Number(campos.retorno.value),
+        sinais: campos.sinais.value
+      };
+      var erro = Core.validar(p);
+      if (erro) {
+        limparErros();
+        $("#erro").textContent = erro;
+        $("#erro").hidden = false;
+        var culpado = /empresa/i.test(erro) ? campos.empresa
+          : /segmento/i.test(erro) ? campos.segmento
+          : /cidade/i.test(erro) ? campos.cidade
+          : /contato|instagram|e-mail|telefone/i.test(erro) ? campos.contato
+          : campos.empresa;
+        if (A11y) A11y.marcarInvalido(culpado, true);
+        else culpado.focus();
+        return;
+      }
+      var i = -1;
+      lista.forEach(function (x, idx) { if (x.id === p.id) i = idx; });
+      if (i >= 0) lista[i] = p; else lista.unshift(p);
+      selecionadoId = p.id;
+      filtroStatus = "";
+      $("#busca").value = "";
+      $("#filtro-segmento").value = "";
+      fecharDialogo();
+      esconderFeedback();
+      render();
+      renderMensagem();
+      toast(p.empresa + " salvo com nota " + Core.nota(p) + ".");
+    });
+
+    /* ---------------- Busca e filtros ---------------- */
+    $("#busca").addEventListener("input", render);
+    $("#filtro-segmento").addEventListener("change", render);
+    if (A11y) A11y.atalhoBusca($("#busca"));
+    $("#btn-limpar").addEventListener("click", function () {
+      filtroStatus = "";
+      $("#busca").value = "";
+      $("#filtro-segmento").value = "";
+      render();
+      $("#busca").focus();
+    });
+
+    /* ---------------- Copiar com fallback robusto ----------------
+       Ordem: Clipboard API (contexto seguro) -> execCommand com a
+       seleção preservada -> instrução manual com texto selecionado.
+       Valida a mensagem antes: vazia/curta/placeholder não copia. */
+    function copiarTexto(texto) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        return navigator.clipboard.writeText(texto).then(
+          function () { return true; },
+          function () { return copiarPorSelecao(); }
+        );
+      }
+      return Promise.resolve(copiarPorSelecao());
+    }
+    function copiarPorSelecao() {
+      var campo = $("#mensagem-texto");
+      var inicio = campo.selectionStart;
+      var fim = campo.selectionEnd;
+      campo.focus();
+      campo.select();
+      campo.setSelectionRange(0, campo.value.length);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      if (ok && typeof inicio === "number") {
+        try { campo.setSelectionRange(inicio, fim); } catch (e) { /* ok */ }
+      }
+      return ok;
+    }
+
+    $("#mensagem-texto").addEventListener("input", function () {
+      atualizarContagem();
+      esconderFeedback();
+    });
+
+    $("#btn-copiar").addEventListener("click", function () {
+      var textoAtual = $("#mensagem-texto").value;
+      var erro = Core.validarMensagem(textoAtual);
+      if (erro) {
+        mostrarFeedback(erro, true);
+        $("#mensagem-texto").focus();
+        toast("Confira a mensagem antes de copiar.", "erro");
+        return;
+      }
+      var btn = $("#btn-copiar");
+      btn.disabled = true;
+      copiarTexto(textoAtual).then(function (ok) {
+        btn.disabled = false;
+        if (ok) {
+          mostrarFeedback("Mensagem copiada. Cole no WhatsApp ou Instagram, revise e envie você.");
+          toast("Mensagem copiada.");
+        } else {
+          $("#mensagem-texto").focus();
+          $("#mensagem-texto").select();
+          mostrarFeedback("Não consegui copiar automaticamente: o texto está selecionado, copie manualmente (Ctrl+C).", true);
+          toast("Cópia automática indisponível: texto selecionado para copiar manual.", "erro");
+        }
+      }, function () {
+        btn.disabled = false;
+        $("#mensagem-texto").focus();
+        $("#mensagem-texto").select();
+        mostrarFeedback("Não consegui copiar automaticamente: o texto está selecionado, copie manualmente (Ctrl+C).", true);
+      });
+    });
+
+    $("#btn-marcar-enviado").addEventListener("click", function () {
+      var p = selecionado();
+      if (!p) { toast("Cadastre um prospecto primeiro.", "erro"); return; }
+      var erro = Core.validarMensagem($("#mensagem-texto").value);
+      if (erro) {
+        mostrarFeedback(erro, true);
+        $("#mensagem-texto").focus();
+        return;
+      }
+      p.status = "contatado";
+      p.retornoEm = 2;
+      render();
+      mostrarFeedback(p.empresa + " marcado como contatado. Retorno em 2 dias.");
+      toast("Marcado como enviado. Retorno em 2 dias.");
+    });
+
+    $("#btn-regenerar").addEventListener("click", function () {
+      esconderFeedback();
+      renderMensagem();
+      toast("Mensagem gerada de novo a partir dos dados do prospecto.");
+    });
+
+    /* ---------------- Exportar e restaurar ---------------- */
+    $("#btn-exportar").addEventListener("click", function () {
+      try {
+        var blob = new Blob(["\ufeff" + Core.paraCSV(Core.ordenar(lista))],
+          { type: "text/csv;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "farol-prospectos.csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+        toast("CSV exportado com " + lista.length + " prospectos.");
+      } catch (e) {
+        toast("Não consegui exportar o CSV neste navegador.", "erro");
+      }
+    });
+
+    $("#btn-restaurar").addEventListener("click", function () {
+      if (!window.confirm("Restaurar os dados de exemplo? A lista atual será substituída.")) return;
+      lista = Core.exemplos();
+      selecionadoId = null;
+      filtroStatus = "";
+      $("#busca").value = "";
+      esconderFeedback();
+      render();
+      renderMensagem();
+      toast("Dados de exemplo restaurados.");
+    });
+
+    /* ---------------- Partida ---------------- */
+    render();
+    renderMensagem();
+    if (Motion) {
+      Motion.encerrarCarregamento($("#carregando"), $("#prospectos"));
+      Motion.revelar($$(".reveal"));
+    } else {
+      $("#carregando").hidden = true;
+      $("#prospectos").hidden = false;
+    }
+
+    if (carregado.origem === "backup") {
+      toast("Recuperei sua lista da cópia de segurança (o salvamento principal estava corrompido).");
+    } else if (carregado.origem === "legado") {
+      toast("Lista antiga migrada para o novo formato de salvamento.");
+    }
+  })();
 }

@@ -1,10 +1,10 @@
 {
   "name": "consultorio",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Projeto pessoal de portfólio de Ruan Gomes",
   "scripts": {
-    "test": "node tests/teste-consultorio.js",
+    "test": "node tests/teste-consultorio.js && node tests/teste-modulos.js && node tests/teste-dom.js",
     "start": "python3 -m http.server 8000"
   }
 }

@@ -1,8 +1,12 @@
 {
   "name": "farol-prospeccao",
+  "version": "2.0.0",
   "private": true,
+  "description": "Projeto pessoal: radar de prospecção com nota de prioridade, retornos em 2/4/7 dias e mensagem pronta para copiar. Sem backend, abre em file://.",
   "scripts": {
-    "test": "node tests/teste-farol.js",
+    "test": "node tests/teste-farol.js && node tests/teste-dom.js",
+    "test:unidade": "node tests/teste-farol.js",
+    "test:dom": "node tests/teste-dom.js",
     "start": "npx serve ."
   }
 }

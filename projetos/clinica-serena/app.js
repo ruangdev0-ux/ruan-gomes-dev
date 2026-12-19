@@ -1,7 +1,10 @@
 "use strict";
 /* Clínica Serena — projeto pessoal de portfólio.
    Clínica, profissionais e horários são fictícios. Sem backend:
-   os agendamentos ficam só no localStorage do navegador. */
+   os agendamentos ficam só no localStorage do navegador.
+   Módulos clássicos carregados antes (todos opcionais, com fallback):
+   js/core.js persistência/validação, js/a11y.js teclado/anúncios,
+   js/motion.js reveal/loading/rolagem. Este arquivo é dono do fluxo. */
 
 const ESPECIALIDADES = [
   { id: "clinica-geral", nome: "Clínica Geral", icone: "🩺", descricao: "Check-up, prevenção e acompanhamento da saúde no dia a dia." },
@@ -205,10 +208,17 @@ if (typeof module !== "undefined" && module.exports) {
 
 /* ---------- Interface (só no navegador) ---------- */
 if (typeof document !== "undefined") {
+  const core = typeof SerenaCore !== "undefined" ? SerenaCore : null;
+  const a11y = typeof SerenaA11y !== "undefined" ? SerenaA11y : null;
+  const motion = typeof SerenaMotion !== "undefined" ? SerenaMotion : null;
+  /* core.carregar migra o formato v1 e recupera do backup se a cópia
+     principal estiver corrompida; sem o módulo, lê a chave antiga. */
   let salvos = null;
-  try { salvos = localStorage.getItem(CHAVE_STORAGE); } catch (e) { salvos = null; }
+  if (!core) {
+    try { salvos = localStorage.getItem(CHAVE_STORAGE); } catch (e) { salvos = null; }
+  }
   const estado = {
-    agendamentos: desserializar(salvos),
+    agendamentos: core ? core.carregar().agendamentos : desserializar(salvos),
     dataSelecionada: null,
     horarioSelecionado: null,
     convenio: "Particular",
@@ -219,8 +229,25 @@ if (typeof document !== "undefined") {
   const selEspecialidade = el("campo-especialidade");
   const selProfissional = el("campo-profissional");
 
+  /* Retorna { ok, motivo? }: quem chama decide se avisa a pessoa
+     (ex.: quota cheia = agendamento vale só nesta sessão). */
   function salvar() {
-    try { localStorage.setItem(CHAVE_STORAGE, serializar(estado.agendamentos)); } catch (e) { /* segue em memória */ }
+    if (core) return core.salvar(estado.agendamentos);
+    try {
+      localStorage.setItem(CHAVE_STORAGE, serializar(estado.agendamentos));
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, motivo: "indisponivel" };
+    }
+  }
+
+  function rolarPara(elemento, opcoes) {
+    if (motion) motion.rolarPara(elemento, opcoes);
+    else if (elemento) elemento.scrollIntoView({ behavior: "smooth", block: (opcoes && opcoes.block) || "start" });
+  }
+
+  function anunciar(mensagem) {
+    if (a11y) a11y.anunciar(mensagem);
   }
 
   function iniciais(nome) {
@@ -240,7 +267,7 @@ if (typeof document !== "undefined") {
       botao.addEventListener("click", function () {
         selEspecialidade.value = botao.getAttribute("data-especialidade");
         aoTrocarEspecialidade();
-        el("agendar").scrollIntoView({ behavior: "smooth" });
+        rolarPara(el("agendar"));
         selProfissional.focus({ preventScroll: true });
       });
     });
@@ -382,7 +409,7 @@ if (typeof document !== "undefined") {
         aviso.textContent = "Remarcando a consulta de " + alvo.especialidadeNome + " (" + formatarData(alvo.data) + " às " + alvo.horario + "). Escolha o novo dia e horário e confirme: a consulta antiga só é cancelada depois da confirmação.";
         aviso.hidden = false;
         renderHorarios(); atualizarResumo();
-        el("agendar").scrollIntoView({ behavior: "smooth" });
+        rolarPara(el("agendar"));
       });
     });
   }
@@ -415,6 +442,28 @@ if (typeof document !== "undefined") {
     caixa.hidden = !mensagem;
   }
 
+  /* Marca o campo culpado (aria-invalid) e leva o foco até ele:
+     erro sem foco é erro que quem usa teclado não encontra. */
+  function sinalizarCampo(campoId) {
+    ["campo-nome", "campo-telefone"].forEach(function (id) {
+      const campo = el(id);
+      if (a11y) a11y.marcarInvalido(campo, id === campoId);
+      else if (id === campoId) campo.setAttribute("aria-invalid", "true");
+      else campo.removeAttribute("aria-invalid");
+    });
+    const alvo = campoId ? el(campoId) : null;
+    if (alvo) { rolarPara(alvo, { block: "center" }); alvo.focus({ preventScroll: true }); }
+  }
+
+  function campoDoErro(mensagem) {
+    const texto = String(mensagem || "").toLowerCase();
+    if (texto.indexOf("nome") !== -1) return "campo-nome";
+    if (texto.indexOf("telefone") !== -1 || texto.indexOf("celular") !== -1 || texto.indexOf("ddd") !== -1) return "campo-telefone";
+    if (texto.indexOf("profissional") !== -1) return "campo-profissional";
+    if (texto.indexOf("especialidade") !== -1) return "campo-especialidade";
+    return null; // dia/horário: a mensagem em role=alert já anuncia
+  }
+
   selEspecialidade.addEventListener("change", aoTrocarEspecialidade);
   selProfissional.addEventListener("change", function () {
     estado.horarioSelecionado = null;
@@ -426,6 +475,7 @@ if (typeof document !== "undefined") {
     if (!livre) { mostrarErro("Nenhum horário livre nos próximos dias úteis."); return; }
     estado.dataSelecionada = livre.data; estado.horarioSelecionado = livre.horario;
     mostrarErro(""); renderDatas(); renderHorarios(); atualizarResumo();
+    anunciar("Primeiro horário livre selecionado: " + formatarData(livre.data) + " às " + livre.horario + ".");
   });
   function baixarICS(agendamento) {
     const blob = new Blob([gerarICS(agendamento)], { type: "text/calendar;charset=utf-8" });
@@ -438,8 +488,10 @@ if (typeof document !== "undefined") {
     if (ultimoAgendamento) baixarICS(ultimoAgendamento);
   });
 
+  let confirmando = false;
   el("form-agendamento").addEventListener("submit", function (evento) {
     evento.preventDefault();
+    if (confirmando) return; // duplo clique/Enter não duplica agendamento
     const resultado = criarAgendamento({
       especialidadeId: selEspecialidade.value,
       profissionalId: selProfissional.value,
@@ -452,18 +504,57 @@ if (typeof document !== "undefined") {
 
     if (!resultado.ok) {
       mostrarErro(resultado.erro);
+      sinalizarCampo(campoDoErro(resultado.erro));
       el("confirmacao").hidden = true;
       return;
     }
+    /* Validação complementar (core.js): nome e sobrenome, DDD existente,
+       faixa de celular/fixo. Roda depois da básica para não mascarar
+       erros de dia/horário/profissional. */
+    if (core) {
+      const dados = core.validarDadosPaciente({
+        nome: el("campo-nome").value,
+        telefone: el("campo-telefone").value,
+      });
+      if (!dados.ok) {
+        mostrarErro(dados.erro);
+        sinalizarCampo(dados.campo === "telefone" ? "campo-telefone" : "campo-nome");
+        el("confirmacao").hidden = true;
+        return;
+      }
+      resultado.agendamento.nome = dados.nome;
+      resultado.agendamento.telefone = dados.telefone;
+    }
     mostrarErro("");
-    resultado.agendamento.convenio = estado.convenio;
-    if (estado.remarcarId && estado.remarcarId !== resultado.agendamento.id) {
+    sinalizarCampo(null);
+
+    /* Loading discreto: confirmação simulada curta, com o botão travado.
+       Movimento reduzido encurta a espera; nada aqui chama servidor. */
+    confirmando = true;
+    const btnConfirmar = el("btn-confirmar");
+    if (motion && btnConfirmar) motion.definirCarregando(btnConfirmar, true, "Confirmando…");
+    else if (btnConfirmar) btnConfirmar.disabled = true;
+    const espera = motion && motion.movimentoReduzido() ? 120 : 450;
+    setTimeout(function () {
+      confirmando = false;
+      if (motion && btnConfirmar) motion.definirCarregando(btnConfirmar, false);
+      else if (btnConfirmar) btnConfirmar.disabled = false;
+      concluirAgendamento(resultado.agendamento);
+    }, espera);
+  });
+
+  function concluirAgendamento(agendamento) {
+    agendamento.convenio = estado.convenio;
+    if (estado.remarcarId) {
       estado.agendamentos = cancelarAgendamento(estado.agendamentos, estado.remarcarId);
     }
     estado.remarcarId = null; el("aviso-remarcar").hidden = true;
-    estado.agendamentos.push(resultado.agendamento); ultimoAgendamento = resultado.agendamento;
-    salvar();
-    const a = resultado.agendamento;
+    /* Nunca duas cópias do mesmo horário, mesmo em remarcação para o
+       próprio slot ou clique repetido. */
+    estado.agendamentos = estado.agendamentos.filter(function (a) { return a.id !== agendamento.id; });
+    estado.agendamentos.push(agendamento); ultimoAgendamento = agendamento;
+    const gravacao = salvar();
+    const a = agendamento;
     el("confirmacao-resumo").innerHTML =
       "<dl>" +
       "<dt>Protocolo</dt><dd>" + escapeHtml(a.protocolo) + "</dd>" +
@@ -473,13 +564,21 @@ if (typeof document !== "undefined") {
       "<dt>Paciente</dt><dd>" + escapeHtml(a.nome) + " · " + escapeHtml(a.telefone) + "</dd>" +
       "<dt>Convênio</dt><dd>" + escapeHtml(a.convenio || "Particular") + " (demonstração)</dd>" +
       "</dl>";
+    const nota = document.querySelector(".confirmacao-nota");
+    if (nota) {
+      nota.textContent = gravacao.ok
+        ? "Guarde o protocolo. Você pode cancelar quando quiser em \u201cMeus agendamentos\u201d."
+        : "Atenção: o navegador não conseguiu salvar (armazenamento cheio ou indisponível). Este agendamento vale só nesta sessão; guarde o protocolo.";
+    }
     el("confirmacao").hidden = false;
     el("confirmacao").focus();
+    anunciar("Consulta agendada. Protocolo " + a.protocolo + ", " +
+      formatarData(a.data) + " às " + a.horario + " com " + a.profissionalNome + ".");
     estado.horarioSelecionado = null;
     renderHorarios();
     renderAgendamentos();
     atualizarResumo();
-  });
+  }
 
   // --- Auditoria de cliques: menu, profissionais, passos, convênios, confirmação, telefone ---
   const btnMenu = el("btn-menu"), menu = el("menu-principal");
@@ -498,14 +597,14 @@ if (typeof document !== "undefined") {
     selEspecialidade.value = prof.especialidadeId; preencherProfissionais();
     selProfissional.value = prof.id; estado.horarioSelecionado = null;
     renderHorarios(); atualizarResumo();
-    el("agendar").scrollIntoView({ behavior: "smooth" });
+    rolarPara(el("agendar"));
   });
   document.querySelectorAll("[data-passo]").forEach(function (b) {
     b.addEventListener("click", function () {
       const alvos = { especialidade: selEspecialidade, profissional: selProfissional,
         horario: el("lista-datas").querySelector("button"), dados: el("campo-nome") };
       const alvo = alvos[b.getAttribute("data-passo")];
-      if (alvo) { alvo.scrollIntoView({ behavior: "smooth", block: "center" }); alvo.focus({ preventScroll: true }); }
+      if (alvo) { rolarPara(alvo, { block: "center" }); alvo.focus({ preventScroll: true }); }
     });
   });
   document.querySelectorAll("[data-convenio]").forEach(function (b) {
@@ -525,9 +624,9 @@ if (typeof document !== "undefined") {
   el("btn-agendar-outra").addEventListener("click", function () {
     el("confirmacao").hidden = true; ultimoAgendamento = null;
     el("campo-nome").value = ""; el("campo-telefone").value = "";
-    estado.horarioSelecionado = null; mostrarErro("");
+    estado.horarioSelecionado = null; mostrarErro(""); sinalizarCampo(null);
     renderHorarios(); atualizarResumo();
-    el("agendar").scrollIntoView({ behavior: "smooth" });
+    rolarPara(el("agendar"));
     selEspecialidade.focus({ preventScroll: true });
   });
   el("campo-telefone").addEventListener("input", function () {

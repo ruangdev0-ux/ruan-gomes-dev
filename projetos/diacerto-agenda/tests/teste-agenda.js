@@ -1,57 +1,68 @@
 "use strict";
+/* Testes unitários das regras puras da agenda (app.js, sem DOM). */
 const assert = require("node:assert");
-const { exemplos, validar, filtrar, resumo, escapar } = require("../app.js");
+let total = 0;
+const ok = (fn) => { fn(); total++; };
 
-const hoje = new Date(2026, 11, 19); // sábado, data fixa p/ teste determinístico
+const { exemplos, validar, filtrar, resumo, escapar, conflito, taxaConfirmacao, paraCSV, normalizar } = require("../app.js");
+
+const hoje = new Date(2026, 11, 19); // data fixa p/ teste determinístico
 const itens = exemplos(hoje);
 
-// Validação: sem nome / sem data / sem horário barra com mensagem
-assert.match(validar({ nome: "", data: "2026-12-19", hora: "09:00", status: "confirmado" }), /nome/);
-assert.match(validar({ nome: "Ana", data: "", hora: "09:00", status: "confirmado" }), /data/);
-assert.match(validar({ nome: "Ana", data: "2026-12-19", hora: "", status: "confirmado" }), /horário/);
-assert.match(validar({ nome: "Ana", data: "2026-12-19", hora: "09:00", status: "x" }), /status/);
-assert.strictEqual(validar({ nome: "Ana", data: "2026-12-19", hora: "09:00", status: "confirmado" }), null);
+// Validação: sem nome / sem data / sem horário / status inválido barra
+ok(() => assert.match(validar({ nome: "", data: "2026-12-19", hora: "09:00", status: "confirmado" }), /nome/));
+ok(() => assert.match(validar({ nome: "Ana", data: "", hora: "09:00", status: "confirmado" }), /data/));
+ok(() => assert.match(validar({ nome: "Ana", data: "2026-12-19", hora: "", status: "confirmado" }), /horário/));
+ok(() => assert.match(validar({ nome: "Ana", data: "2026-12-19", hora: "09:00", status: "x" }), /status/));
+ok(() => assert.strictEqual(validar({ nome: "Ana", data: "2026-12-19", hora: "09:00", status: "confirmado" }), null));
+// Validação reforçada: data inexistente e hora fora do relógio
+ok(() => assert.match(validar({ nome: "Ana", data: "2026-02-30", hora: "09:00", status: "confirmado" }), /data/));
+ok(() => assert.match(validar({ nome: "Ana", data: "2026-13-01", hora: "09:00", status: "confirmado" }), /data/));
+ok(() => assert.match(validar({ nome: "Ana", data: "2026-12-19", hora: "25:00", status: "confirmado" }), /Horário/));
+ok(() => assert.match(validar({ nome: "Ana", data: "2026-12-19", hora: "9h30", status: "confirmado" }), /Horário/));
 
-// Filtros
-assert.strictEqual(filtrar(itens, "hoje", "", hoje).length, 4);
-assert.strictEqual(filtrar(itens, "semana", "", hoje).length, 6);
-assert.strictEqual(filtrar(itens, "retornos", "", hoje).length, 1);
-assert.strictEqual(filtrar(itens, "todos", "", hoje).length, 7);
-// Ordenação por data+hora
+// Filtros e ordenação
+ok(() => assert.strictEqual(filtrar(itens, "hoje", "", hoje).length, 4));
+ok(() => assert.strictEqual(filtrar(itens, "semana", "", hoje).length, 6));
+ok(() => assert.strictEqual(filtrar(itens, "retornos", "", hoje).length, 1));
+ok(() => assert.strictEqual(filtrar(itens, "todos", "", hoje).length, 7));
 const horas = filtrar(itens, "hoje", "", hoje).map((i) => i.hora);
-assert.deepStrictEqual(horas, [...horas].sort());
+ok(() => assert.deepStrictEqual(horas, [...horas].sort()));
 
-// Busca: existe e não existe
-assert.strictEqual(filtrar(itens, "todos", "marina", hoje).length, 1);
-assert.strictEqual(filtrar(itens, "todos", "ninguém", hoje).length, 0);
-assert.strictEqual(filtrar(itens, "todos", "retorno", hoje).length, 2); // por serviço
+// Busca: nome, serviço, inexistente e sem acento/caixa
+ok(() => assert.strictEqual(filtrar(itens, "todos", "marina", hoje).length, 1));
+ok(() => assert.strictEqual(filtrar(itens, "todos", "ninguém", hoje).length, 0));
+ok(() => assert.strictEqual(filtrar(itens, "todos", "retorno", hoje).length, 2));
+ok(() => assert.strictEqual(filtrar(itens, "todos", "avaliacao", hoje).length, 3)); // "Avaliação" sem acento
+ok(() => assert.strictEqual(filtrar(itens, "todos", "SESSÃO", hoje).length, 2));
+ok(() => assert.strictEqual(normalizar("  Avaliação ÇÃ "), "avaliacao ca"));
 
 // Resumo acompanha mudança de status
-let r = resumo(itens, hoje);
-assert.deepStrictEqual(r, { total: 4, confirmados: 2, faltas: 1, retornos: 1 });
+ok(() => assert.deepStrictEqual(resumo(itens, hoje), { total: 4, confirmados: 2, faltas: 1, retornos: 1 }));
 itens.find((i) => i.id === "ex2").status = "falta";
 itens.find((i) => i.id === "ex3").status = "retorno";
-r = resumo(itens, hoje);
-assert.deepStrictEqual(r, { total: 4, confirmados: 1, faltas: 2, retornos: 2 });
-assert.strictEqual(filtrar(itens, "retornos", "", hoje).length, 2);
+ok(() => assert.deepStrictEqual(resumo(itens, hoje), { total: 4, confirmados: 1, faltas: 2, retornos: 2 }));
+ok(() => assert.strictEqual(filtrar(itens, "retornos", "", hoje).length, 2));
 
 // Criar válido aparece na lista e no resumo
 itens.push({ id: "novo", nome: "Teste Novo", servico: "Avaliação", data: "2026-12-19", hora: "18:00", status: "confirmado", obs: "" });
-assert.strictEqual(resumo(itens, hoje).total, 5);
-assert.strictEqual(filtrar(itens, "hoje", "teste novo", hoje).length, 1);
+ok(() => assert.strictEqual(resumo(itens, hoje).total, 5));
+ok(() => assert.strictEqual(filtrar(itens, "hoje", "teste novo", hoje).length, 1));
 
 // Escape de HTML (nome malicioso não quebra a tela)
-assert.strictEqual(escapar('<script>"x"</script>'), "&lt;script&gt;&quot;x&quot;&lt;/script&gt;");
+ok(() => assert.strictEqual(escapar('<script>"x"</script>'), "&lt;script&gt;&quot;x&quot;&lt;/script&gt;"));
 
-// Persistência: serializar/restaurar mantém os dados (mesmo formato do localStorage)
-const restaurado = JSON.parse(JSON.stringify(itens));
-assert.deepStrictEqual(restaurado, itens);
+// Conflito: mesmo horário bloqueia, o próprio item não, falta libera o horário
+ok(() => assert.strictEqual(conflito(itens, { id: "x", data: "2026-12-19", hora: "09:00" }), true));
+ok(() => assert.strictEqual(conflito(itens, { id: "ex1", data: "2026-12-19", hora: "09:00" }), false));
+ok(() => assert.strictEqual(conflito(itens, { id: "x", data: "2026-12-19", hora: "15:30" }), false)); // ex4 é falta
+ok(() => assert.strictEqual(conflito(itens, { id: "x", data: "2026-12-20", hora: "09:00" }), false));
 
-console.log("OK — todos os testes da agenda passaram.");
-// v2: conflito, taxa e CSV
-const { conflito, taxaConfirmacao, paraCSV } = require("../app.js");
-assert.strictEqual(conflito(itens, { id:"x", data:"2026-12-19", hora:"09:00" }), true);
-assert.strictEqual(conflito(itens, { id:"ex1", data:"2026-12-19", hora:"09:00" }), false);
-assert.strictEqual(taxaConfirmacao(itens, hoje), 40);
-assert.match(paraCSV(itens), /"Nome";"Serviço"/);
-console.log("OK v2 agenda: conflito, taxa e CSV.");
+// Taxa de confirmação e CSV (cabeçalho, aspas escapadas, uma linha por item)
+ok(() => assert.strictEqual(taxaConfirmacao(itens, hoje), 40));
+ok(() => assert.match(paraCSV(itens), /"Nome";"Serviço"/));
+const csv = paraCSV([{ nome: 'Ana "Beta"', servico: "Corte; barba", data: "2026-12-19", hora: "09:00", status: "confirmado", obs: "linha1" }]);
+ok(() => assert.ok(csv.includes('"Ana ""Beta"""')));
+ok(() => assert.strictEqual(csv.split("\n").length, 2));
+
+console.log(`OK teste-agenda: ${total} asserções passaram.`);

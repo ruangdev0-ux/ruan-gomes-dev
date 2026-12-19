@@ -4,27 +4,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Clínica Serena — cuidado com calma, hora marcada</title>
-<meta name="description" content="Projeto pessoal de portfólio: página de clínica fictícia com agendamento simulado.">
+<meta name="description" content="Projeto pessoal de portfólio: página de clínica fictícia com agendamento simulado, protocolo e arquivo de calendário.">
+<meta name="theme-color" content="#2e173d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2345255c'/%3E%3Cstop offset='1' stop-color='%23d96c85'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-style='italic' font-size='36' fill='%23fff' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<section class="hero-cine">
-<header class="topo">
-  <a class="logo" href="#inicio" aria-label="Clínica Serena, início"><span class="logo-marca" aria-hidden="true">S</span><span><strong>SERENA</strong><small>CLÍNICA · PROJETO PESSOAL</small></span></a>
-  <nav id="menu-principal" aria-label="Navegação principal">
-    <a href="#especialidades">Especialidades</a>
-    <a href="#profissionais">Profissionais</a>
-    <a href="#meus-agendamentos">Meus agendamentos</a>
-  </nav>
-  <a class="botao botao-topo" href="#agendar">Agendar consulta</a>
-  <button class="botao botao-menu" id="btn-menu" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menu">☰</button>
-</header>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
-<main id="inicio">
+<section class="hero-cine" id="inicio">
+  <header class="topo">
+    <a class="logo" href="#inicio" aria-label="Clínica Serena, início"><span class="logo-marca" aria-hidden="true">S</span><span><strong>SERENA</strong><small>CLÍNICA · PROJETO PESSOAL</small></span></a>
+    <nav id="menu-principal" aria-label="Navegação principal">
+      <a href="#especialidades">Especialidades</a>
+      <a href="#profissionais">Profissionais</a>
+      <a href="#meus-agendamentos">Meus agendamentos</a>
+    </nav>
+    <a class="botao botao-topo" href="#agendar">Agendar consulta</a>
+    <button class="botao botao-menu" id="btn-menu" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menu">☰</button>
+  </header>
+
   <div class="hero-conteudo">
-    <p class="selo-demo"><i></i> DEMONSTRAÇÃO FICTÍCIA · CLÍNICA DE EXEMPLO</p>
+    <p class="selo-demo"><i aria-hidden="true"></i> DEMONSTRAÇÃO FICTÍCIA · CLÍNICA DE EXEMPLO</p>
     <h1>Cuidado com calma,<br>hora marcada <em>sem fila.</em></h1>
     <p class="hero-sub">Escolha a especialidade, o profissional e o horário. A confirmação aparece na hora, com protocolo e arquivo para o calendário do celular. Tudo simulado, direto no seu navegador.</p>
     <div class="hero-acoes">
@@ -39,74 +43,82 @@
   </div>
 </section>
 
-  <section id="especialidades" class="secao">
-    <h2>Especialidades</h2>
+<main id="conteudo" tabindex="-1">
+  <section id="especialidades" class="secao" aria-labelledby="titulo-especialidades">
+    <h2 id="titulo-especialidades">Especialidades</h2>
     <p class="secao-sub">Toque em uma especialidade para começar o agendamento já com ela selecionada.</p>
     <div id="lista-especialidades" class="grade-especialidades"></div>
   </section>
 
-  <section id="profissionais" class="secao">
-    <h2>Profissionais</h2>
+  <section id="profissionais" class="secao" aria-labelledby="titulo-profissionais">
+    <h2 id="titulo-profissionais">Profissionais</h2>
     <p class="secao-sub">Equipe fictícia, criada só para demonstrar o fluxo.</p>
     <div id="lista-profissionais" class="grade-profissionais"></div>
   </section>
 
-  <section id="agendar" class="secao secao-agendar">
-    <h2>Agendar consulta</h2>
+  <section id="agendar" class="secao secao-agendar" aria-labelledby="titulo-agendar">
+    <h2 id="titulo-agendar">Agendar consulta</h2>
     <p class="secao-sub">Atendimento de segunda a sexta. Horários riscados já estão ocupados.</p>
 
     <div class="guia-teste"><strong>Teste em 30 segundos</strong><ol><li>Escolha especialidade e profissional.</li><li>Clique em “Primeiro horário livre” ou escolha dia e horário.</li><li>Preencha nome/telefone, confirme e baixe o arquivo de calendário.</li></ol></div>
-    <ol class="passos" id="passos"><li class="feito"><button type="button" data-passo="especialidade">1 · Especialidade</button></li><li><button type="button" data-passo="profissional">2 · Profissional</button></li><li><button type="button" data-passo="horario">3 · Dia e horário</button></li><li><button type="button" data-passo="dados">4 · Seus dados</button></li></ol>
-    <div class="agendar-grade"><div>
-    <form id="form-agendamento" novalidate>
-      <div class="campo">
-        <label for="campo-especialidade">1. Especialidade</label>
-        <select id="campo-especialidade" required></select>
+    <ol class="passos" id="passos" aria-label="Progresso do agendamento"><li class="feito"><button type="button" data-passo="especialidade">1 · Especialidade</button></li><li><button type="button" data-passo="profissional">2 · Profissional</button></li><li><button type="button" data-passo="horario">3 · Dia e horário</button></li><li><button type="button" data-passo="dados">4 · Seus dados</button></li></ol>
+
+    <div class="agendar-grade">
+      <div>
+        <form id="form-agendamento" novalidate>
+          <div class="campo">
+            <label for="campo-especialidade">1. Especialidade</label>
+            <select id="campo-especialidade" required></select>
+          </div>
+
+          <div class="campo">
+            <label for="campo-profissional">2. Profissional</label>
+            <select id="campo-profissional" required></select>
+          </div>
+
+          <fieldset class="campo">
+            <legend>3. Dia</legend>
+            <div id="lista-datas" class="lista-datas" role="group" aria-label="Dias disponíveis"></div>
+          </fieldset>
+
+          <fieldset class="campo">
+            <legend>4. Horário</legend>
+            <div id="lista-horarios" class="lista-horarios" role="group" aria-label="Horários do dia"></div>
+            <p id="aviso-horarios" class="aviso" role="status" aria-live="polite"></p>
+          </fieldset>
+
+          <div class="campo-duplo">
+            <div class="campo">
+              <label for="campo-nome">5. Seu nome</label>
+              <input id="campo-nome" type="text" autocomplete="name" autocapitalize="words" maxlength="80" placeholder="Ex.: Maria Silva" aria-describedby="dica-nome erro-formulario" required>
+              <p class="dica" id="dica-nome">Nome e sobrenome, como no documento.</p>
+            </div>
+            <div class="campo">
+              <label for="campo-telefone">Telefone (WhatsApp)</label>
+              <input id="campo-telefone" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" placeholder="Ex.: (35) 99999-0000" aria-describedby="dica-telefone erro-formulario" required>
+              <p class="dica" id="dica-telefone">Com DDD. Nada é enviado: fica só neste navegador.</p>
+            </div>
+          </div>
+
+          <button type="button" class="botao botao-secundario" id="btn-primeiro-livre">Primeiro horário livre</button>
+          <p id="aviso-remarcar" class="aviso aviso-remarcar" role="status" aria-live="polite" hidden></p>
+          <p id="erro-formulario" class="erro" role="alert" hidden></p>
+          <button type="submit" class="botao botao-principal botao-largo" id="btn-confirmar">Confirmar agendamento</button>
+        </form>
       </div>
 
-      <div class="campo">
-        <label for="campo-profissional">2. Profissional</label>
-        <select id="campo-profissional" required></select>
-      </div>
+      <aside class="resumo-ao-vivo" aria-labelledby="titulo-resumo"><h3 id="titulo-resumo">Sua consulta</h3><dl>
+        <div><dt>Especialidade</dt><dd id="resumo-especialidade">—</dd></div>
+        <div><dt>Profissional</dt><dd id="resumo-profissional">—</dd></div>
+        <div><dt>Quando</dt><dd id="resumo-quando">Escolha dia e horário</dd></div>
+        <div><dt>Paciente</dt><dd id="resumo-paciente">—</dd></div>
+        <div><dt>Telefone</dt><dd id="resumo-telefone">—</dd></div>
+        <div><dt>Convênio</dt><dd id="resumo-convenio">Particular</dd></div>
+      </dl></aside>
+    </div>
 
-      <fieldset class="campo">
-        <legend>3. Dia</legend>
-        <div id="lista-datas" class="lista-datas" role="group" aria-label="Dias disponíveis"></div>
-      </fieldset>
-
-      <fieldset class="campo">
-        <legend>4. Horário</legend>
-        <div id="lista-horarios" class="lista-horarios" role="group" aria-label="Horários do dia"></div>
-        <p id="aviso-horarios" class="aviso"></p>
-      </fieldset>
-
-      <div class="campo-duplo">
-        <div class="campo">
-          <label for="campo-nome">5. Seu nome</label>
-          <input id="campo-nome" type="text" autocomplete="name" placeholder="Ex.: Maria Silva" required>
-        </div>
-        <div class="campo">
-          <label for="campo-telefone">Telefone (WhatsApp)</label>
-          <input id="campo-telefone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ex.: (35) 99999-0000" required>
-        </div>
-      </div>
-
-      <button type="button" class="botao botao-secundario" id="btn-primeiro-livre">Primeiro horário livre</button>
-      <p id="aviso-remarcar" class="aviso" role="status" hidden></p>
-      <p id="erro-formulario" class="erro" role="alert" hidden></p>
-      <button type="submit" class="botao botao-principal botao-largo">Confirmar agendamento</button>
-    </form></div>
-    <aside class="resumo-ao-vivo" aria-live="polite"><h3>Sua consulta</h3><dl>
-      <div><dt>Especialidade</dt><dd id="resumo-especialidade">—</dd></div>
-      <div><dt>Profissional</dt><dd id="resumo-profissional">—</dd></div>
-      <div><dt>Quando</dt><dd id="resumo-quando">Escolha dia e horário</dd></div>
-      <div><dt>Paciente</dt><dd id="resumo-paciente">—</dd></div>
-      <div><dt>Telefone</dt><dd id="resumo-telefone">—</dd></div>
-      <div><dt>Convênio</dt><dd id="resumo-convenio">Particular</dd></div>
-    </dl></aside></div>
-
-    <div id="confirmacao" class="confirmacao" hidden tabindex="-1">
-      <h3>✓ Consulta agendada</h3>
+    <div id="confirmacao" class="confirmacao" hidden tabindex="-1" role="status" aria-labelledby="titulo-confirmacao">
+      <h3 id="titulo-confirmacao">✓ Consulta agendada</h3>
       <div id="confirmacao-resumo"></div>
       <p class="confirmacao-nota">Guarde o protocolo. Você pode cancelar quando quiser em “Meus agendamentos”.</p>
       <p class="confirmacao-acoes"><button type="button" class="botao botao-secundario" id="btn-baixar-ics">Adicionar ao calendário (.ics)</button>
@@ -116,17 +128,32 @@
     </div>
   </section>
 
-  <section id="meus-agendamentos" class="secao">
-    <h2>Meus agendamentos</h2>
+  <section id="meus-agendamentos" class="secao" aria-labelledby="titulo-meus-agendamentos">
+    <h2 id="titulo-meus-agendamentos">Meus agendamentos</h2>
     <p class="secao-sub">Salvos só neste navegador. Cancelar libera o horário na hora.</p>
     <p id="aviso-agendamentos" class="aviso" role="status" aria-live="polite"></p>
     <div id="lista-agendamentos"></div>
   </section>
-  <section class="secao"><h2>Convênios aceitos (demonstração)</h2><p class="secao-sub">Lista fictícia para mostrar a estrutura da página.</p><div class="convenios"><button type="button" data-convenio="Particular" aria-pressed="true">Particular</button><button type="button" data-convenio="Saúde Total" aria-pressed="false">Saúde Total</button><button type="button" data-convenio="Vida Plena" aria-pressed="false">Vida Plena</button><button type="button" data-convenio="BemCuidar" aria-pressed="false">BemCuidar</button><button type="button" data-convenio="MedFácil" aria-pressed="false">MedFácil</button></div><p id="convenio-aviso" class="aviso" role="status" aria-live="polite">Toque em um convênio para selecioná-lo nesta demonstração.</p></section>
-  <section class="secao faq"><h2>Perguntas frequentes</h2>
-    <details><summary>Posso remarcar ou cancelar?</summary><p>Sim. Em “Meus agendamentos”, cancelar libera o horário na hora e você pode agendar outro.</p></details>
+
+  <section class="secao" aria-labelledby="titulo-convenios">
+    <h2 id="titulo-convenios">Convênios aceitos (demonstração)</h2>
+    <p class="secao-sub">Lista fictícia para mostrar a estrutura da página.</p>
+    <div class="convenios" role="group" aria-label="Convênios fictícios">
+      <button type="button" class="selecionado" data-convenio="Particular" aria-pressed="true">Particular</button>
+      <button type="button" data-convenio="Saúde Total" aria-pressed="false">Saúde Total</button>
+      <button type="button" data-convenio="Vida Plena" aria-pressed="false">Vida Plena</button>
+      <button type="button" data-convenio="BemCuidar" aria-pressed="false">BemCuidar</button>
+      <button type="button" data-convenio="MedFácil" aria-pressed="false">MedFácil</button>
+    </div>
+    <p id="convenio-aviso" class="aviso" role="status" aria-live="polite">Toque em um convênio para selecioná-lo nesta demonstração.</p>
+  </section>
+
+  <section class="secao faq" aria-labelledby="titulo-faq">
+    <h2 id="titulo-faq">Perguntas frequentes</h2>
+    <details><summary>Posso remarcar ou cancelar?</summary><p>Sim. Em “Meus agendamentos”, remarcar mantém a consulta antiga até você confirmar o novo horário, e cancelar libera o horário na hora.</p></details>
     <details><summary>Preciso criar conta?</summary><p>Não nesta demonstração: o agendamento fica salvo só no seu navegador.</p></details>
     <details><summary>O que acontece depois de confirmar?</summary><p>Você recebe um protocolo e pode baixar o arquivo .ics para adicionar ao calendário do celular.</p></details>
+    <details><summary>Meus dados vão para algum servidor?</summary><p>Não. Não há backend nesta demonstração: nome e telefone ficam no armazenamento local do seu navegador e somem se você limpar os dados do site.</p></details>
   </section>
 </main>
 
@@ -135,6 +162,11 @@
   <p><a href="#inicio">Voltar ao topo ↑</a></p>
 </footer>
 
+<p id="anuncios" class="sr-only" role="status" aria-live="polite"></p>
+
+<script src="js/core.js"></script>
+<script src="js/a11y.js"></script>
+<script src="js/motion.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DiaCerto Agenda — o dia inteiro, sob controle</title>
 <meta name="description" content="Projeto pessoal de agenda com confirmações, faltas e retornos pendentes. Dados fictícios, salvos no navegador.">
+<meta name="theme-color" content="#0d241b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e9a63a'/%3E%3Cpath d='M20 33l8 8 16-18' fill='none' stroke='%23123c2c' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<a class="skip-link" href="#agenda">Pular para a agenda</a>
 <section class="hero" id="inicio">
   <header class="topo">
     <a class="marca" href="#inicio" aria-label="DiaCerto Agenda, início">
@@ -21,7 +24,7 @@
     <button class="botao botao-ambar" id="btn-novo" type="button">+ Novo compromisso</button>
   </header>
   <div class="hero-conteudo">
-    <p class="selo-demo"><i></i> DEMONSTRAÇÃO FICTÍCIA · DADOS DE EXEMPLO</p>
+    <p class="selo-demo"><i aria-hidden="true"></i> DEMONSTRAÇÃO FICTÍCIA · DADOS DE EXEMPLO</p>
     <h1>O dia inteiro,<br><em>sob controle.</em></h1>
     <p class="hero-sub">Quem vem hoje, quem faltou e quem precisa de retorno — numa tela só, sem planilha e sem perder ninguém pelo caminho. Clique, crie, mude o status: funciona de verdade, aqui no navegador.</p>
     <div class="hero-acoes">
@@ -36,47 +39,61 @@
   </div>
 </section>
 
-<main class="layout" id="agenda">
-  <section class="painel-resumo" aria-labelledby="titulo-dia">
+<main class="layout" id="agenda" tabindex="-1">
+  <section class="painel-resumo" aria-labelledby="titulo-dia" data-reveal>
     <p class="rotulo" id="data-hoje"></p>
     <h2 class="titulo-painel" id="titulo-dia">Resumo <em>do dia</em></h2>
     <p class="intro">Confirmações, faltas e retornos recalculam na hora a cada mudança de status.</p>
-    <div class="resumo" id="resumo" aria-live="polite"></div>
-    <div class="barra-ocupacao"><p><span>Confirmação do dia</span><b id="taxa-confirmacao">—</b></p><div class="trilho"><i id="trilho-preenchimento" style="width:0%"></i></div></div>
-    <div class="semana" id="semana" aria-label="Próximos 7 dias"></div>
+    <div class="resumo" id="resumo" aria-live="polite" aria-busy="true">
+      <div class="skeleton skeleton-cartao" aria-hidden="true"></div>
+      <div class="skeleton skeleton-cartao" aria-hidden="true"></div>
+      <div class="skeleton skeleton-cartao" aria-hidden="true"></div>
+      <div class="skeleton skeleton-cartao" aria-hidden="true"></div>
+    </div>
+    <div class="barra-ocupacao"><p><span>Confirmação do dia</span><b id="taxa-confirmacao">—</b></p><div class="trilho" role="progressbar" aria-label="Taxa de confirmação do dia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="trilho"><i id="trilho-preenchimento" style="width:0%"></i></div></div>
+    <div class="semana" id="semana" role="group" aria-label="Próximos 7 dias"></div>
     <div class="guia-teste"><strong>Teste em 30 segundos</strong><ol><li>Clique em “Testar fluxo” no topo e salve o compromisso preenchido.</li><li>Mude o status na lista e veja os números mudarem.</li><li>Tente salvar outro no mesmo horário: o sistema bloqueia o conflito.</li></ol><button class="botao" id="btn-exportar" type="button">Exportar CSV</button></div>
-    <div class="legenda" aria-label="Filtrar por status">
-      <button type="button" data-status-filtro="confirmado" aria-pressed="false"><i class="ponto confirmado"></i>Confirmado</button>
-      <button type="button" data-status-filtro="aguardando" aria-pressed="false"><i class="ponto aguardando"></i>Aguardando</button>
-      <button type="button" data-status-filtro="falta" aria-pressed="false"><i class="ponto falta"></i>Falta</button>
-      <button type="button" data-status-filtro="retorno" aria-pressed="false"><i class="ponto retorno"></i>Retorno pendente</button>
+    <div class="legenda" role="group" aria-label="Filtrar por status">
+      <button type="button" data-status-filtro="confirmado" aria-pressed="false"><i class="ponto confirmado" aria-hidden="true"></i>Confirmado</button>
+      <button type="button" data-status-filtro="aguardando" aria-pressed="false"><i class="ponto aguardando" aria-hidden="true"></i>Aguardando</button>
+      <button type="button" data-status-filtro="falta" aria-pressed="false"><i class="ponto falta" aria-hidden="true"></i>Falta</button>
+      <button type="button" data-status-filtro="retorno" aria-pressed="false"><i class="ponto retorno" aria-hidden="true"></i>Retorno pendente</button>
     </div>
   </section>
 
-  <section class="painel-lista" aria-labelledby="titulo-lista">
+  <section class="painel-lista" aria-labelledby="titulo-lista" data-reveal>
     <div class="lista-cabecalho">
       <div>
         <h2 id="titulo-lista">Compromissos</h2>
-        <p id="lista-subtitulo"></p>
+        <p id="lista-subtitulo" aria-live="polite"></p>
       </div>
       <label class="busca">
-        <span class="sr-only">Buscar por nome ou serviço</span>
-        <input id="busca" type="search" placeholder="Buscar nome ou serviço…" autocomplete="off">
+        <span class="sr-only">Buscar por nome ou serviço (atalho: tecla /)</span>
+        <input id="busca" type="search" placeholder="Buscar nome ou serviço…" autocomplete="off" aria-keyshortcuts="/">
+        <kbd class="busca-atalho" aria-hidden="true">/</kbd>
       </label>
     </div>
     <nav class="filtros" aria-label="Filtrar compromissos">
-      <button type="button" data-filtro="hoje" class="ativo">Hoje</button>
-      <button type="button" data-filtro="semana">Esta semana</button>
-      <button type="button" data-filtro="retornos">Retornos pendentes</button>
-      <button type="button" data-filtro="todos">Todos</button>
+      <button type="button" data-filtro="hoje" class="ativo" aria-pressed="true">Hoje</button>
+      <button type="button" data-filtro="semana" aria-pressed="false">Esta semana</button>
+      <button type="button" data-filtro="retornos" aria-pressed="false">Retornos pendentes</button>
+      <button type="button" data-filtro="todos" aria-pressed="false">Todos</button>
     </nav>
-    <div id="lista" class="lista"></div>
+    <div id="lista" class="lista" aria-busy="true">
+      <div class="skeleton skeleton-item" aria-hidden="true"></div>
+      <div class="skeleton skeleton-item" aria-hidden="true"></div>
+      <div class="skeleton skeleton-item" aria-hidden="true"></div>
+    </div>
     <div id="vazio" class="vazio" hidden>
+      <span class="vazio-icone" aria-hidden="true">✓</span>
       <strong>Nada por aqui.</strong>
       <p id="vazio-texto">Nenhum compromisso neste filtro.</p>
-      <button class="botao" id="btn-limpar-busca" type="button" hidden>Limpar busca e filtros</button>
-      <button class="botao" id="btn-vazio-novo" type="button">Criar compromisso</button>
+      <div class="vazio-acoes">
+        <button class="botao" id="btn-limpar-busca" type="button" hidden>Limpar busca e filtros</button>
+        <button class="botao botao-primario" id="btn-vazio-novo" type="button">Criar compromisso</button>
+      </div>
     </div>
+    <noscript><p class="erro">Esta demonstração precisa de JavaScript para funcionar: os compromissos são criados e salvos no seu navegador.</p></noscript>
   </section>
 </main>
 
@@ -85,7 +102,7 @@
   <button class="link-botao" id="btn-restaurar" type="button">Restaurar dados de exemplo</button>
 </footer>
 
-<dialog id="dialogo" aria-labelledby="dialogo-titulo">
+<dialog id="dialogo" aria-labelledby="dialogo-titulo" aria-describedby="erro">
   <form id="formulario" method="dialog" novalidate>
     <div class="dialogo-cabecalho">
       <h2 id="dialogo-titulo">Novo compromisso</h2>
@@ -93,17 +110,17 @@
     </div>
     <input type="hidden" id="campo-id">
     <label>Nome *
-      <input id="campo-nome" type="text" placeholder="Ex.: Marina Costa" autocomplete="off">
+      <input id="campo-nome" type="text" placeholder="Ex.: Marina Costa" autocomplete="off" required maxlength="80">
     </label>
     <label>Serviço
-      <input id="campo-servico" type="text" placeholder="Ex.: Avaliação, retorno, corte…" autocomplete="off">
+      <input id="campo-servico" type="text" placeholder="Ex.: Avaliação, retorno, corte…" autocomplete="off" maxlength="80">
     </label>
     <div class="grade-2">
       <label>Data *
-        <input id="campo-data" type="date">
+        <input id="campo-data" type="date" required>
       </label>
       <label>Horário *
-        <input id="campo-hora" type="time">
+        <input id="campo-hora" type="time" required>
       </label>
     </div>
     <label>Status
@@ -115,17 +132,20 @@
       </select>
     </label>
     <label>Observação
-      <textarea id="campo-obs" rows="2" placeholder="Algo para lembrar antes do atendimento (opcional)"></textarea>
+      <textarea id="campo-obs" rows="2" placeholder="Algo para lembrar antes do atendimento (opcional)" maxlength="300"></textarea>
     </label>
     <p class="erro" id="erro" role="alert" hidden></p>
     <div class="dialogo-acoes">
       <button class="botao" id="btn-cancelar" type="button">Cancelar</button>
-      <button class="botao botao-primario" type="submit">Salvar compromisso</button>
+      <button class="botao botao-primario" id="btn-salvar" type="submit">Salvar compromisso</button>
     </div>
   </form>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-texto"></span><button type="button" id="toast-fechar" aria-label="Fechar aviso">×</button></div>
+<script src="js/core.js"></script>
+<script src="js/a11y.js"></script>
+<script src="js/motion.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

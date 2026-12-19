@@ -1,8 +1,1 @@
-{
-  "name": "vista-alta-residencial",
-  "private": true,
-  "scripts": {
-    "test": "node tests/teste-vista-alta.js",
-    "start": "npx serve ."
-  }
-}
+{"description":"Projeto pessoal de portfólio: construtora fictícia com fachada interativa, unidades, simulação e agendamento de visita. HTML/CSS/JS clássicos, sem build.","devDependencies":{"jsdom":"^26.0.0"},"name":"vista-alta-residencial","private":true,"scripts":{"start":"npx serve .","test":"node tests/teste-vista-alta.js && node tests/teste-dom.js","test:dom":"node tests/teste-dom.js","test:unidade":"node tests/teste-vista-alta.js"},"version":"2.0.0"}

@@ -1,8 +1,12 @@
 {
   "name": "fechacerto-crm",
+  "version": "2.0.0",
   "private": true,
+  "description": "Projeto pessoal de CRM com funil de interessados testável no navegador. Marca e dados fictícios.",
   "scripts": {
-    "test": "node tests/teste-crm.js",
+    "test": "node tests/teste-crm.js && node tests/teste-dom.js",
+    "test:unit": "node tests/teste-crm.js",
+    "test:dom": "node tests/teste-dom.js",
     "start": "npx serve ."
   }
 }
