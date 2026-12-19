@@ -1,0 +1,8 @@
+{
+  "name": "farol-prospeccao",
+  "private": true,
+  "scripts": {
+    "test": "node tests/teste-farol.js",
+    "start": "npx serve ."
+  }
+}

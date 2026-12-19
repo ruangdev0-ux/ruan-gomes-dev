@@ -1,0 +1,11 @@
+const assert=require("assert");const L=require("../app.js");
+const lista=L.exemplos();
+assert.ok(L.nota(lista[1])>L.nota(lista[7]));
+assert.strictEqual(L.ordenar(lista)[0].retornoEm,0);
+assert.strictEqual(L.filtrar(lista,{status:"retorno"}).every(p=>p.retornoEm<=0&&p.status!=="descartado"),true);
+assert.strictEqual(L.filtrar(lista,{busca:"padaria"}).length,1);
+assert.ok(L.validar({empresa:"",segmento:"X",status:"novo"}).includes("empresa"));
+assert.strictEqual(L.validar({empresa:"X",segmento:"Y",status:"novo"}),"");
+const msg=L.mensagemPara(lista[0]);assert.ok(msg.includes("Padaria Trigo Real")&&msg.includes("Sem compromisso"));
+assert.ok(L.paraCSV(lista).includes("Clínica Sorriso Pleno"));
+console.log("OK — todos os testes do Farol Prospecção passaram.");

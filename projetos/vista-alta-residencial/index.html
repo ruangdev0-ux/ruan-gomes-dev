@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vista Alta Residencial — sua vista, seu andar</title>
+<meta name="description" content="Projeto pessoal de construtora fictícia com fachada por andar, unidades e agendamento de visita testáveis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"></head><body>
+<section class="hero" id="inicio">
+<header class="topo">
+<a class="marca" href="#inicio"><span class="marca-simbolo" aria-hidden="true">▲</span><span><strong>VISTA ALTA</strong><small>RESIDENCIAL · PROJETO PESSOAL</small></span></a>
+<nav class="topo-links" id="menu" aria-label="Navegação"><a href="#empreendimento">Empreendimento</a><a href="#unidade">Unidade</a><a href="#visita">Agendar visita</a></nav>
+<button class="botao botao-menu" id="btn-menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">☰</button>
+<a class="botao botao-destaque" href="#visita">Agendar visita</a>
+</header>
+<div class="hero-conteudo">
+<p class="selo-demo"><i></i> DEMONSTRAÇÃO FICTÍCIA · EMPREENDIMENTO DE EXEMPLO</p>
+<h1>Sua vista,<br><em>seu andar.</em></h1>
+<p class="hero-sub">Apartamentos de 2 e 3 quartos com varanda e lazer completo. Toque num andar da fachada, escolha a unidade, veja a planta e agende a visita sem sair desta página.</p>
+<div class="hero-acoes"><button class="botao botao-destaque botao-grande" id="btn-testar" type="button">Testar fluxo →</button><a class="botao botao-vidro botao-grande" href="#empreendimento">Ver a fachada</a></div>
+<ul class="hero-dados"><li><strong>12</strong><span>andares clicáveis</span></li><li><strong>48</strong><span>unidades de exemplo</span></li><li><strong>2–3</strong><span>quartos por unidade</span></li></ul>
+</div></section>
+<main id="empreendimento">
+<p class="rotulo">Fachada interativa</p>
+<h2 class="titulo">Escolha o andar, <em>entre na unidade.</em></h2>
+<p class="intro">Cada andar mostra suas unidades com status real da demonstração: disponível, reservada ou vendida. Filtre por quartos e valor máximo.</p>
+<div class="guia"><strong>Teste em 30 segundos</strong><ol><li>Clique em “Testar fluxo”: ele escolhe uma unidade disponível.</li><li>Veja planta, detalhes e simulação de entrada e parcela.</li><li>Agende a visita e receba o protocolo na hora.</li></ol></div>
+<div class="kpis" id="kpis" aria-live="polite"></div>
+<div class="grade-2">
+<section class="painel" aria-label="Fachada e unidades">
+<div class="barra"><div class="filtros" id="filtros-quartos" aria-label="Filtrar por quartos">
+<button type="button" data-quartos="" class="ativo">Todos</button><button type="button" data-quartos="2">2 quartos</button><button type="button" data-quartos="3">3 quartos</button></div>
+<select class="campo" id="filtro-valor" aria-label="Valor máximo"><option value="">Qualquer valor</option><option value="450000">Até R$ 450 mil</option><option value="600000">Até R$ 600 mil</option><option value="800000">Até R$ 800 mil</option></select></div>
+<div class="fachada" id="fachada" aria-label="Andares do prédio"></div>
+<h3 id="titulo-unidades" style="margin:22px 0 4px"></h3>
+<div class="unidades" id="unidades"></div>
+<div class="vazio" id="vazio-unidades" hidden><strong>Nenhuma unidade neste filtro.</strong><p>Troque o andar ou limpe os filtros.</p><button class="botao botao-primario" id="btn-limpar-filtros" type="button">Limpar filtros</button></div>
+</section>
+<section class="painel" id="unidade" aria-label="Detalhes da unidade">
+<p class="rotulo">Unidade escolhida</p>
+<h3 class="titulo" id="detalhe-titulo" style="font-size:34px"></h3>
+<svg class="planta" id="planta" viewBox="0 0 400 260" role="img" aria-label="Planta esquemática da unidade"></svg>
+<p class="detalhes" id="detalhe-texto"></p>
+<label>Entrada: <b id="entrada-rotulo"></b><input type="range" id="entrada" min="10" max="60" step="5" value="20"></label>
+<label style="margin-top:12px">Prazo da simulação<select id="prazo"><option value="120">120 meses</option><option value="240" selected>240 meses</option><option value="360">360 meses</option></select></label>
+<p class="sucesso" id="simulacao" aria-live="polite"></p>
+<button class="botao botao-primario" id="btn-quero-visitar" type="button">Quero visitar esta unidade</button>
+</section>
+</div>
+<section class="painel" id="visita" aria-label="Agendar visita">
+<p class="rotulo">Visita ao decorado</p>
+<h3 class="titulo" style="font-size:36px">Agende e receba <em>o protocolo.</em></h3>
+<form id="form-visita" novalidate style="display:flex;flex-direction:column;gap:14px;max-width:640px">
+<label>Seu nome *<input id="visita-nome" type="text" placeholder="Ex.: Marina Costa" autocomplete="off"></label>
+<label>Telefone / WhatsApp *<input id="visita-telefone" type="tel" placeholder="(35) 99999-0000" autocomplete="off"></label>
+<div class="duas"><label>Data da visita *<input id="visita-data" type="date"></label>
+<label>Horário *<select id="visita-hora"><option value="">Escolha…</option><option>09:00</option><option>10:30</option><option>14:00</option><option>15:30</option><option>17:00</option></select></label></div>
+<p class="detalhes" id="visita-unidade"></p>
+<p class="erro" id="visita-erro" role="alert" hidden></p>
+<p class="sucesso" id="visita-sucesso" hidden></p>
+<div class="acoes-form" style="justify-content:flex-start"><button class="botao botao-destaque botao-grande" type="submit">Confirmar visita</button></div>
+</form>
+<h3 style="margin:30px 0 6px">Minhas visitas</h3>
+<div class="lista" id="minhas-visitas"></div>
+<div class="vazio" id="sem-visitas"><strong>Nenhuma visita agendada.</strong><p>Confirme o formulário acima e ela aparece aqui.</p></div>
+</section>
+</main>
+<footer><p>Vista Alta Residencial — projeto pessoal de portfólio, empreendimento, valores e dados fictícios. Visitas ficam só neste navegador (localStorage). Foto: Unsplash.</p>
+<button class="link-botao" id="btn-restaurar" type="button">Restaurar demonstração</button></footer>
+<button class="toast" id="toast" type="button" hidden></button>
+<script src="app.js"></script></body></html>

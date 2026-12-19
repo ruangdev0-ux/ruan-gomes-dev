@@ -1,0 +1,8 @@
+{
+  "name": "vista-alta-residencial",
+  "private": true,
+  "scripts": {
+    "test": "node tests/teste-vista-alta.js",
+    "start": "npx serve ."
+  }
+}

@@ -1,0 +1,14 @@
+const assert=require("assert");const L=require("../app.js");
+assert.strictEqual(L.validarLead({nome:"",empresa:"X",valor:1,etapa:"novo"}).includes("nome"),true);
+assert.strictEqual(L.validarLead({nome:"A",empresa:"X",valor:-1,etapa:"novo"}).includes("valor"),true);
+assert.strictEqual(L.validarLead({nome:"A",empresa:"X",valor:0,etapa:"novo"}),"");
+const leads=L.exemplos();const ind=L.indicadores(leads);
+assert.strictEqual(ind.total,8);assert.strictEqual(ind.fechados,1);assert.strictEqual(ind.conversao,50);
+assert.ok(ind.valorAberto>0);
+assert.strictEqual(L.filtrarLeads(leads,{busca:"marina"}).length,2);
+assert.strictEqual(L.filtrarLeads(leads,{etapa:"proposta"}).length,2);
+assert.strictEqual(L.filtrarLeads(leads,{origem:"Google"}).length,2);
+const copia=JSON.parse(JSON.stringify(leads));L.moverLead(copia,"l1",1);assert.strictEqual(copia[0].etapa,"contato");
+L.moverLead(copia,"l1",-5);assert.strictEqual(copia[0].etapa,"novo");
+assert.ok(L.paraCSV(leads).includes("Marina Costa"));
+console.log("OK — todos os testes do FechaCerto CRM passaram.");

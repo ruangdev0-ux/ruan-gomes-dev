@@ -1,0 +1,8 @@
+{
+  "name": "fechacerto-crm",
+  "private": true,
+  "scripts": {
+    "test": "node tests/teste-crm.js",
+    "start": "npx serve ."
+  }
+}

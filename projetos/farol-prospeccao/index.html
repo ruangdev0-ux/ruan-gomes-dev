@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farol Prospecção — quem abordar primeiro, hoje</title>
+<meta name="description" content="Projeto pessoal de radar de prospecção com prioridades, retornos e mensagens prontas testáveis. Dados fictícios.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"></head><body>
+<section class="hero" id="inicio">
+<header class="topo">
+<a class="marca" href="#inicio"><span class="marca-simbolo" aria-hidden="true">◎</span><span><strong>FAROL</strong><small>PROSPECÇÃO · PROJETO PESSOAL</small></span></a>
+<nav class="topo-links" id="menu" aria-label="Navegação"><a href="#lista">Lista do dia</a><a href="#lista" data-nav-filtro="retorno">Retornos</a><a href="#mensagem">Mensagem pronta</a></nav>
+<button class="botao botao-menu" id="btn-menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">☰</button>
+<button class="botao botao-destaque" id="btn-novo" type="button">+ Novo prospecto</button>
+</header>
+<div class="hero-conteudo">
+<p class="selo-demo"><i></i> DEMONSTRAÇÃO FICTÍCIA · DADOS DE EXEMPLO</p>
+<h1>Quem abordar<br><em>primeiro, hoje.</em></h1>
+<p class="hero-sub">Prioridade calculada pelos sinais de cada empresa, retorno marcado em 2, 4 ou 7 dias e mensagem pronta para copiar. Sem base real, sem envio automático: você aprova e envia.</p>
+<div class="hero-acoes"><button class="botao botao-destaque botao-grande" id="btn-testar" type="button">Testar fluxo →</button><a class="botao botao-vidro botao-grande" href="#lista">Ver a lista do dia</a></div>
+<ul class="hero-dados"><li><strong>0–100</strong><span>nota de prioridade</span></li><li><strong>2 · 4 · 7</strong><span>dias de retorno</span></li><li><strong>1 clique</strong><span>para copiar a mensagem</span></li></ul>
+</div></section>
+<main id="lista">
+<p class="rotulo">Radar de prospecção</p>
+<h2 class="titulo">A lista do dia, <em>na ordem certa.</em></h2>
+<p class="intro">Quem vence retorno hoje e tem maior nota aparece primeiro. Mude o status, adie o retorno ou copie a mensagem: tudo recalcula na hora.</p>
+<div class="guia"><strong>Teste em 30 segundos</strong><ol><li>Clique em “Testar fluxo” e salve o prospecto preenchido.</li><li>Copie a mensagem pronta dele no painel abaixo da lista.</li><li>Marque como enviado e veja o retorno pular para daqui a 2 dias.</li></ol></div>
+<div class="kpis" id="kpis" aria-live="polite"></div>
+<section class="painel" aria-label="Lista de prospectos">
+<div class="barra">
+<label class="busca"><span class="sr-only">Buscar prospecto</span><input id="busca" type="search" placeholder="Buscar empresa, segmento ou cidade…"></label>
+<select class="campo" id="filtro-segmento" aria-label="Filtrar por segmento"><option value="">Todos os segmentos</option></select>
+<span class="espaco"></span><button class="botao" id="btn-exportar" type="button">Exportar CSV</button>
+</div>
+<div class="filtros" id="filtros-status" aria-label="Filtrar por status"></div>
+<p class="intro" id="resumo-lista" style="margin:16px 0 4px"></p>
+<div class="lista" id="prospectos"></div>
+<div class="vazio" id="vazio" hidden><strong>Nenhum prospecto aqui.</strong><p>Limpe a busca e os filtros ou cadastre um novo.</p><button class="botao botao-primario" id="btn-limpar" type="button">Limpar busca e filtros</button> <button class="botao" id="btn-vazio-novo" type="button">Cadastrar prospecto</button></div>
+</section>
+<section class="painel" id="mensagem" aria-label="Mensagem pronta">
+<p class="rotulo">Mensagem pronta</p>
+<h3 class="titulo" style="font-size:34px">Copie, revise, <em>envie você.</em></h3>
+<p class="detalhes" id="mensagem-para"></p>
+<label>Texto da abordagem<textarea class="mensagem" id="mensagem-texto"></textarea></label>
+<div class="barra" style="margin-top:16px">
+<button class="botao botao-primario" id="btn-copiar" type="button">Copiar mensagem</button>
+<button class="botao" id="btn-marcar-enviado" type="button">Marcar como enviado</button>
+<button class="botao" id="btn-regenerar" type="button">Gerar de novo</button>
+</div>
+<p class="sucesso" id="mensagem-feedback" hidden></p>
+</section>
+</main>
+<footer><p>Farol Prospecção — projeto pessoal de portfólio, marca e dados fictícios, salvos só neste navegador (localStorage). Nenhuma mensagem é enviada automaticamente. Foto: Unsplash.</p>
+<button class="link-botao" id="btn-restaurar" type="button">Restaurar dados de exemplo</button></footer>
+<dialog id="dialogo" aria-labelledby="dialogo-titulo"><form class="caixa" id="formulario" method="dialog" novalidate>
+<div class="dialogo-cabecalho"><h2 id="dialogo-titulo">Novo prospecto</h2><button class="fechar" id="btn-fechar" type="button" aria-label="Fechar">×</button></div>
+<input type="hidden" id="campo-id">
+<label>Empresa *<input id="campo-empresa" type="text" placeholder="Ex.: Padaria Trigo Real" autocomplete="off"></label>
+<div class="duas"><label>Segmento *<input id="campo-segmento" type="text" placeholder="Ex.: Alimentação" autocomplete="off"></label>
+<label>Cidade<input id="campo-cidade" type="text" placeholder="Ex.: Passos/MG" autocomplete="off"></label></div>
+<div class="duas"><label>Status<select id="campo-status"></select></label>
+<label>Retorno em<select id="campo-retorno"><option value="0">Hoje</option><option value="2">2 dias</option><option value="4">4 dias</option><option value="7">7 dias</option></select></label></div>
+<label>Sinais observados<select id="campo-sinais"><option value="sem-site">Sem site próprio</option><option value="site-antigo">Site antigo / difícil no celular</option><option value="instagram-ativo">Instagram ativo, sem catálogo</option><option value="indicacao">Indicação de conhecido</option></select></label>
+<p class="erro" id="erro" role="alert" hidden></p>
+<div class="acoes-form"><button class="botao" id="btn-cancelar" type="button">Cancelar</button><button class="botao botao-primario" type="submit">Salvar prospecto</button></div>
+</form></dialog>
+<button class="toast" id="toast" type="button" hidden></button>
+<script src="app.js"></script></body></html>

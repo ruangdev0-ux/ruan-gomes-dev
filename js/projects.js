@@ -88,71 +88,33 @@ const PROJECTS = [
     githubUrl: "https://github.com/ruangdev0-ux/teamtasks-api",
   },
 
-  // ---------------------------------------------------------------
-  // Projeto 03 · Radar Vortyx (projeto principal)
-  // ---------------------------------------------------------------
-  {
-    name: "Radar Vortyx",
-    image: "assets/images/radar-prospeccao.svg",
-    imageAlt: "Capa neutra de radar de prospecção, com prioridades e lembretes",
-    featured: false,
-    category: "Demonstração de prospecção de clientes · HTML, CSS e JavaScript",
-    status: "Publicado",
-    description:
-      "Demonstração pública: interface de prospecção de clientes " +
-      "com dados fictícios, sem consultar uma base real e sem clientes ou resultados inventados.",
-    highlights: [
-      "Nota de prioridade e lista do dia",
-      "Mensagem pronta por nicho, com envio manual",
-      "Lembretes de retorno em 2, 4 e 7 dias",
-      "Status de contato e próximos passos",
-      "Demonstração identificada como dados fictícios",
-    ],
-    technologies: ["HTML", "CSS", "JavaScript"],
-    demoUrl: "https://ruangdev0-ux.github.io/radar-vortyx/",
-    demoLabel: "Ver demonstração",
-    githubUrl: "https://github.com/ruangdev0-ux/radar-vortyx",
-  },
+{
+  name: "Farol Prospecção",
+    image: "assets/images/farol-prospeccao.svg",
+    imageAlt: "Capa do Farol Prospecção, projeto pessoal de radar de prospecção testável",    featured: false,
+  category: "Projeto pessoal · radar de prospecção testável",
+  status: "Publicado",
+  description: "Radar de prospecção criado por mim, com marca e dados fictícios: nota de prioridade, lista do dia, retornos em 2, 4 e 7 dias, status e mensagem pronta para copiar e enviar manualmente.",
+  highlights: ["Nota de prioridade calculada pelos sinais", "Retornos em 2, 4 e 7 dias e lista do dia", "Mensagem pronta por segmento, com cópia em um clique", "Cadastrar, editar, filtrar, buscar e exportar CSV", "Testes automatizados da lógica em Node"],
+  technologies: ["HTML", "CSS", "JavaScript", "Node.js (testes)"],
+  demoUrl: "https://ruangdev0-ux.github.io/ruan-gomes-dev/projetos/farol-prospeccao/",
+  demoLabel: "Testar o projeto",
+  githubUrl: "https://github.com/ruangdev0-ux/ruan-gomes-dev/tree/main/projetos/farol-prospeccao" },
 
-  // ---------------------------------------------------------------
-  // Projeto 04 · Site institucional e 24 demonstrações (projeto principal)
-  // ---------------------------------------------------------------
-  {
-    name: "Site institucional e demonstrações interativas — projeto próprio",
-    image: "assets/images/site-institucional-demos.svg",
-    imageAlt: "Capa neutra do site institucional e demonstrações interativas, projeto próprio",
-    featured: true,
-    category: "Site e demonstrações interativas · HTML, CSS, JavaScript e Three.js",
-    status: "Publicado",
-    description:
-      "Site institucional responsivo e 24 demonstrações interativas de sistemas, " +
-      "com dados fictícios declarados, sem clientes ou resultados inventados.",
-    highlights: [
-      "24 demonstrações interativas com dados fictícios",
-      "Protótipos SaaS Ordena e Prateleira",
-    "Construtora interativa com maquete 3D, aplicativo de agenda, clínica e painel de interessados",
-      "HTML, CSS e JavaScript sem frameworks e sem build",
-      "Three.js servido localmente, com fallback sem WebGL",
-      "Responsivo e acessível",
-    ],
-    technologies: ["HTML", "CSS", "JavaScript", "Three.js"],
-    demoUrl: "https://somosvortyx.com.br",
-    demoLabel: "Ver site e demonstrações",
-    githubUrl: "https://github.com/ruangdev0-ux/vortyx-site",
-  },
 
   // ---------------------------------------------------------------
   {
-  name: "Construtora interativa — Residencial Mirante",
-    image: "assets/images/construtora-interativa.svg",
-    imageAlt: "Capa neutra da Construtora interativa, com fachada de prédio por andar",    featured: false,
-  category: "Demonstração pública · fachada por andar, planta e maquete 3D",
-  status: "Demonstração",
-  description: "Demonstração pública com dados fictícios: fachada clicável andar por andar, planta da unidade e maquete 3D profissional para explorar o empreendimento.",
-  highlights: ["Fachada interativa com seleção por andar", "Planta e detalhes da unidade escolhida", "Maquete 3D profissional do empreendimento", "Dados fictícios, apenas para demonstração"],
-  technologies: ["HTML", "CSS", "JavaScript", "3D interativo"],
-  demoUrl: "https://somosvortyx.com.br/demonstracoes/construtora/",
-  demoLabel: "Ver demonstração" },
+  name: "Vista Alta Residencial",
+    image: "assets/images/vista-alta-residencial.svg",
+    imageAlt: "Capa do Vista Alta Residencial, projeto pessoal de construtora fictícia testável",    featured: false,
+  category: "Projeto pessoal · construtora fictícia interativa",
+  status: "Publicado",
+  description: "Empreendimento fictício criado por mim: fachada clicável andar por andar, unidades com status, planta esquemática, simulação de entrada e parcela e agendamento de visita com protocolo.",
+  highlights: ["Fachada interativa com 12 andares clicáveis", "Unidades com filtro por quartos e valor", "Planta, detalhes e simulação de financiamento", "Agendar visita com validação e protocolo", "Testes automatizados da lógica em Node"],
+  technologies: ["HTML", "CSS", "JavaScript", "Node.js (testes)"],
+  demoUrl: "https://ruangdev0-ux.github.io/ruan-gomes-dev/projetos/vista-alta-residencial/",
+  demoLabel: "Testar o projeto",
+  githubUrl: "https://github.com/ruangdev0-ux/ruan-gomes-dev/tree/main/projetos/vista-alta-residencial" },
 {
   name: "DiaCerto Agenda",
     image: "assets/images/diacerto-agenda.svg",
@@ -178,16 +140,17 @@ const PROJECTS = [
   demoLabel: "Testar o projeto",
   githubUrl: "https://github.com/ruangdev0-ux/ruan-gomes-dev/tree/main/projetos/clinica-serena" },
 {
-  name: "Painel de interessados",
-    image: "assets/images/painel-interessados.svg",
-    imageAlt: "Capa neutra do Painel de interessados, com funil de acompanhamento",    featured: true,
-  category: "Demonstração pública · funil, conversas e acompanhamento",
-  status: "Demonstração",
-  description: "Painel com dados fictícios para acompanhar interessados: funil por etapa, origem dos contatos, conversas e retornos pendentes.",
-  highlights: ["Funil de interessados por etapa", "Origem dos contatos e conversas recentes", "Retornos pendentes e prioridades do dia", "Dados fictícios, apenas para demonstração"],
-  technologies: ["HTML", "CSS", "JavaScript"],
-  demoUrl: "https://somosvortyx.com.br/demonstracoes/dashboard-leads/",
-  demoLabel: "Ver demonstração" },
+  name: "FechaCerto CRM",
+    image: "assets/images/fechacerto-crm.svg",
+    imageAlt: "Capa do FechaCerto CRM, projeto pessoal de painel de interessados testável",    featured: true,
+  category: "Projeto pessoal · painel de interessados (CRM)",
+  status: "Publicado",
+  description: "Painel de interessados criado por mim, com marca e dados fictícios: funil em 5 etapas com arrastar e soltar, cadastro, filtros, busca e indicadores que recalculam na hora.",
+  highlights: ["Funil com arrastar e soltar ou setas de etapa", "Cadastrar, editar e excluir interessados", "Indicadores de valor aberto, fechado e conversão", "Filtros por etapa e origem, busca e CSV", "Testes automatizados da lógica em Node"],
+  technologies: ["HTML", "CSS", "JavaScript", "Node.js (testes)"],
+  demoUrl: "https://ruangdev0-ux.github.io/ruan-gomes-dev/projetos/fechacerto-crm/",
+  demoLabel: "Testar o projeto",
+  githubUrl: "https://github.com/ruangdev0-ux/ruan-gomes-dev/tree/main/projetos/fechacerto-crm" },
 // Projeto 05 · SalesFlow (projeto principal)
   // ---------------------------------------------------------------
   {
@@ -316,6 +279,32 @@ const PROJECTS = [
     demoUrl: "https://ruangdev0-ux.github.io/demo-pdv-lanchonete/",
     githubUrl: "https://github.com/ruangdev0-ux/demo-pdv-lanchonete",
   },
+  // ---------------------------------------------------------------
+  // Projeto 04 · Site institucional e 24 demonstrações (projeto principal)
+  // ---------------------------------------------------------------
+  {
+    name: "Site institucional e demonstrações interativas — projeto próprio",
+    image: "https://somosvortyx.com.br/images/og-vortyx-v4.jpg",
+    imageAlt: "Imagem oficial do site da Vortyx, projeto próprio de site institucional e demonstrações interativas",
+    featured: true,
+    category: "Site e demonstrações interativas · HTML, CSS, JavaScript e Three.js",
+    status: "Publicado",
+    description:
+      "Site institucional responsivo e 24 demonstrações interativas de sistemas, " +
+      "com dados fictícios declarados, sem clientes ou resultados inventados.",
+    highlights: [
+      "24 demonstrações interativas com dados fictícios",
+      "Protótipos SaaS Ordena e Prateleira",
+    "Construtora interativa com maquete 3D, aplicativo de agenda, clínica e painel de interessados",
+      "HTML, CSS e JavaScript sem frameworks e sem build",
+      "Three.js servido localmente, com fallback sem WebGL",
+      "Responsivo e acessível",
+    ],
+    technologies: ["HTML", "CSS", "JavaScript", "Three.js"],
+    demoUrl: "https://somosvortyx.com.br",
+    demoLabel: "Ver site e demonstrações",
+    githubUrl: "https://github.com/ruangdev0-ux/vortyx-site",
+  },
 ];
 
 /* ------------------------------ MODELO ------------------------------
@@ -342,17 +331,17 @@ const PROJECTS = [
 const PROJECT_DISPLAY_ORDER = [
   "StockCore",
   "TeamTasks",
-  "interessados",
-  "Agenda",
+  "FechaCerto",
+  "DiaCerto",
   "SalesFlow",
-  "Site institucional",
-  "Construtora",
-  "Clínica",
+  "Vista Alta",
+  "Clínica Serena",
+  "Farol",
   "Ordena",
-  "Radar",
   "SkyCast",
   "Trilha",
   "Demo PDV",
+  "Site institucional",
 ];
 PROJECTS.sort((a, b) => {
   const rank = (project) => {

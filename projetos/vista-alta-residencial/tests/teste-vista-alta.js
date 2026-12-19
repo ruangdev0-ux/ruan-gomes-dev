@@ -1,0 +1,13 @@
+const assert=require("assert");const L=require("../app.js");
+const u=L.gerarUnidades();assert.strictEqual(u.length,48);
+assert.ok(u.some(x=>x.status==="disponivel")&&u.some(x=>x.status==="vendida"));
+assert.strictEqual(L.filtrarUnidades(u,{andar:8}).length,4);
+assert.ok(L.filtrarUnidades(u,{quartos:"3"}).every(x=>x.quartos===3));
+assert.ok(L.filtrarUnidades(u,{valorMax:"450000"}).every(x=>x.preco<=450000));
+const s=L.simular(500000,20,240);assert.strictEqual(s.entrada,100000);assert.ok(s.parcela>3000&&s.parcela<5000);
+const amanha=new Date(Date.now()+864e5).toISOString().slice(0,10);
+assert.strictEqual(L.validarVisita({nome:"A",telefone:"(35) 99999-0000",data:amanha,hora:"10:30",unidadeId:"801"}),"");
+assert.ok(L.validarVisita({nome:"A",telefone:"123",data:amanha,hora:"10:30",unidadeId:"801"}).includes("telefone"));
+assert.ok(L.validarVisita({nome:"A",telefone:"35999990000",data:"2020-01-01",hora:"10:30",unidadeId:"801"}).includes("passou"));
+assert.strictEqual(L.mascaraTelefone("35999990000"),"(35) 99999-0000");
+console.log("OK — todos os testes do Vista Alta passaram.");
