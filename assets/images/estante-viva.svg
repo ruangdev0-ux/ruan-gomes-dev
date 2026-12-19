@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Estante Viva">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a120b"/><stop offset="1" stop-color="#3a2415"/></linearGradient>
+<radialGradient id="lamp" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="675" fill="url(#bg)"/><rect width="1200" height="675" fill="url(#lamp)"/>
+<text x="70" y="120" font-family="Georgia,serif" font-size="72" fill="#f7ead2">Estante <tspan font-style="italic" fill="#e9b949">Viva</tspan></text>
+<text x="72" y="168" font-family="Arial,sans-serif" font-size="28" fill="#d8c3a5">A gente decide. E esquece o porquê.</text>
+<g>
+<rect x="90" y="300" width="86" height="250" rx="8" fill="#7a2e2e"/><rect x="186" y="280" width="96" height="270" rx="8" fill="#1f5c5c"/>
+<rect x="292" y="310" width="78" height="240" rx="8" fill="#b8860b"/><rect x="380" y="290" width="92" height="260" rx="8" fill="#34495e"/>
+<rect x="482" y="320" width="72" height="230" rx="8" fill="#5b3a7a"/><rect x="564" y="285" width="98" height="265" rx="8" fill="#8a4b1f"/>
+<rect x="672" y="305" width="80" height="245" rx="8" fill="#276749"/><rect x="762" y="295" width="90" height="255" rx="8" fill="#94302f"/>
+<rect x="862" y="315" width="76" height="235" rx="8" fill="#2c5282"/>
+<g fill="#e9b949"><rect x="90" y="330" width="86" height="6"/><rect x="186" y="312" width="96" height="6"/><rect x="292" y="340" width="78" height="6"/><rect x="380" y="322" width="92" height="6"/><rect x="564" y="317" width="98" height="6"/><rect x="762" y="327" width="90" height="6"/></g>
+<rect x="60" y="550" width="1080" height="26" rx="6" fill="#5a3a20"/><rect x="60" y="576" width="1080" height="14" fill="#2e1c0e"/>
+</g>
+<text x="70" y="640" font-family="Arial,sans-serif" font-size="24" fill="#d8c3a5">Diário de decisões · React + Node + SQLite</text>
+</svg>

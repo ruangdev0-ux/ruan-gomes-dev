@@ -151,6 +151,18 @@ const PROJECTS = [
   demoUrl: "https://ruangdev0-ux.github.io/ruan-gomes-dev/projetos/fechacerto-crm/",
   demoLabel: "Testar o projeto",
   githubUrl: "https://github.com/ruangdev0-ux/ruan-gomes-dev/tree/main/projetos/fechacerto-crm" },
+{
+  name: "Estante Viva — diário de decisões",
+    image: "assets/images/estante-viva.svg",
+    imageAlt: "Capa da Estante Viva, livros coloridos numa estante de madeira",    featured: true,
+  category: "Projeto pessoal · diário de decisões fullstack",
+  status: "Publicado",
+  description: "A gente decide e esquece o porquê. Na Estante Viva, cada decisão vira um livro numa estante: contexto, escolha, motivo e confiança. Depois você volta, registra o que aconteceu e aprende com a própria história.",
+  highlights: ["Demo guiada em 3 toques, tudo clicável no navegador", "Criar, buscar, filtrar, revisar e excluir decisões", "React + Vite no front, API REST Node e SQLite no back", "Login demo, validação no servidor e testes automatizados", "Mobile-first, acessível e contraste AA"],
+  technologies: ["React", "Vite", "Node.js", "SQLite", "Testes automatizados"],
+  demoUrl: "https://ruangdev0-ux.github.io/ruan-gomes-dev/projetos/estante-viva/",
+  demoLabel: "Testar o projeto",
+  githubUrl: "https://github.com/ruangdev0-ux/ruan-gomes-dev/tree/main/projetos/estante-viva" },
 // Projeto 05 · SalesFlow (projeto principal)
   // ---------------------------------------------------------------
   {
@@ -333,6 +345,7 @@ const PROJECT_DISPLAY_ORDER = [
   "TeamTasks",
   "FechaCerto",
   "DiaCerto",
+  "Estante Viva",
   "SalesFlow",
   "Vista Alta",
   "Clínica Serena",

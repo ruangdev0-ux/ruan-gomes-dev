@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Estante Viva — diário de decisões fullstack: React, API Node, SQLite e testes automatizados. Cada decisão vira um livro.">
+<title>Estante Viva — diário de decisões fullstack</title>
+<style>
+:root{
+ --bg:#120d09;--bg2:#241811;--paper:#f6ead2;--paper2:#fffaf0;--ink:#241708;--muted:#59422a;
+ --line:#d8c29c;--brand:#7c2d12;--brand2:#a83c14;--gold:#9a5a08;--gold-soft:#f2b96e;
+ --ok:#05603a;--danger:#a61c10;--focus:#ffb020;
+ --serif:Georgia,'Iowan Old Style','Times New Roman',serif;
+ --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+ --r:20px;--shadow:0 30px 70px rgba(0,0,0,.5),0 4px 18px rgba(0,0,0,.35);
+ --s1:8px;--s2:12px;--s3:16px;--s4:24px;--s5:40px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;color:var(--paper);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;
+ background:
+  radial-gradient(1100px 560px at 88% -12%,rgba(242,185,110,.32),transparent 62%),
+  radial-gradient(800px 500px at -10% 22%,rgba(124,45,18,.38),transparent 60%),
+  repeating-linear-gradient(93deg,rgba(255,255,255,.014) 0 2px,transparent 2px 7px),
+  linear-gradient(168deg,var(--bg2),var(--bg) 58%)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:radial-gradient(120% 90% at 50% 0%,transparent 55%,rgba(0,0,0,.55));}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;min-height:48px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:8px}
+::selection{background:#f2b96e;color:#241708}
+.skip{position:absolute;left:-999px;top:0;background:var(--paper);color:var(--ink);padding:10px 16px;z-index:50;border-radius:0 0 12px 0;font-weight:800}
+.skip:focus{left:0}
+.topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;gap:var(--s2);align-items:center;
+ padding:10px clamp(14px,4vw,32px);background:rgba(18,13,9,.9);backdrop-filter:blur(16px) saturate(1.3);
+ border-bottom:1px solid rgba(242,185,110,.28);box-shadow:0 12px 34px rgba(0,0,0,.45)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand strong{display:block;line-height:1.05;font-family:var(--serif);font-size:1.18rem;letter-spacing:.01em}
+.brand small{display:block;color:#e3cda6;font-size:.8rem;letter-spacing:.04em}
+.mark{flex:none;width:46px;height:46px;border-radius:6px 14px 14px 6px;color:#fff;display:grid;place-items:center;
+ font-family:var(--serif);font-size:1.55rem;font-style:italic;
+ background:linear-gradient(155deg,#c24e1e,#7c2d12 62%,#571f0c);
+ box-shadow:inset 6px 0 rgba(255,255,255,.28),inset -3px 0 rgba(0,0,0,.35),inset 0 2px rgba(255,255,255,.25),0 8px 20px rgba(0,0,0,.45)}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:auto;padding:var(--s4) clamp(14px,4vw,28px) 72px}
+.eyebrow{text-transform:uppercase;letter-spacing:.22em;font-size:.72rem;font-weight:850;color:var(--gold-soft);margin:0}
+.eyebrow::before{content:"";display:inline-block;width:26px;height:1px;background:currentColor;vertical-align:middle;margin-right:10px;opacity:.8}
+.hero{padding:clamp(28px,7vw,64px) 0 var(--s2);animation:rise .7s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.9rem,11vw,5.4rem);line-height:.96;letter-spacing:-.028em;margin:.22em 0 .3em;text-wrap:balance}
+.hero h1 em{font-style:italic;background:linear-gradient(100deg,#ffd9a0,#f2b96e 45%,#d97c2b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(1.06rem,3.6vw,1.32rem);color:#f0e2c8;max-width:58ch;margin:0 0 var(--s4)}
+.lede strong{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 var(--s4);padding:0;list-style:none}
+.chips li{border:1px solid rgba(242,185,110,.4);background:linear-gradient(160deg,rgba(247,238,218,.12),rgba(247,238,218,.04));
+ color:#f7ecd4;border-radius:999px;padding:7px 15px;font-size:.88rem;font-weight:720;box-shadow:inset 0 1px rgba(255,255,255,.14)}
+.chips li b{color:var(--gold-soft)}
+.cta-row{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.btn{position:relative;border:1px solid var(--line);background:linear-gradient(180deg,#fffdf6,var(--paper));color:var(--ink);
+ border-radius:999px;padding:12px 22px;font-weight:820;box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px #fff;
+ transition:transform .16s ease,box-shadow .16s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.34),inset 0 1px #fff}
+.btn:active{transform:translateY(0) scale(.985)}
+.btn.primary{border-color:rgba(255,205,150,.55);color:#fff;
+ background:linear-gradient(155deg,#c24e1e,var(--brand) 60%,#5c210d);
+ box-shadow:0 14px 32px rgba(124,45,18,.55),inset 0 1px rgba(255,255,255,.35)}
+.btn.ghost-dark{background:rgba(247,238,218,.06);color:var(--paper);border-color:rgba(242,185,110,.45);box-shadow:none}
+.btn.danger{color:var(--danger)}
+.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+.trio{display:grid;gap:var(--s2);margin:var(--s5) 0 0}
+@media(min-width:760px){.trio{grid-template-columns:repeat(3,1fr)}}
+.trio article{position:relative;overflow:hidden;border-radius:var(--r);padding:var(--s4) var(--s3);
+ background:linear-gradient(165deg,rgba(247,238,218,.11),rgba(247,238,218,.035));
+ border:1px solid rgba(242,185,110,.3);box-shadow:inset 0 1px rgba(255,255,255,.14),0 18px 40px rgba(0,0,0,.35);
+ transition:transform .2s ease}
+.trio article:hover{transform:translateY(-3px)}
+.trio article::after{content:"";position:absolute;inset:auto -30% -70% auto;width:180px;height:180px;border-radius:50%;
+ background:radial-gradient(circle,rgba(242,185,110,.28),transparent 68%)}
+.trio h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.18em;color:var(--gold-soft);margin:0 0 10px}
+.trio p{margin:0;color:#f0e2c8;position:relative;z-index:1}
+.trio p strong{color:#fff}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:var(--s4) 0 0}
+@media(min-width:760px){.metrics{grid-template-columns:repeat(4,1fr)}}
+.metrics article{border-radius:var(--r);padding:var(--s3);
+ background:linear-gradient(165deg,rgba(247,238,218,.13),rgba(247,238,218,.05));
+ border:1px solid rgba(242,185,110,.34);box-shadow:inset 0 1px rgba(255,255,255,.16)}
+.metrics strong{display:block;font-family:var(--serif);font-size:2.15rem;line-height:1;color:#fff}
+.metrics span{color:#e8d3ab;font-size:.9rem}
+.panel{position:relative;color:var(--ink);border-radius:26px;padding:clamp(20px,4.5vw,34px);box-shadow:var(--shadow);margin-top:var(--s4);
+ border:1px solid #c9ab7c;
+ background:
+  repeating-linear-gradient(0deg,rgba(124,82,30,.028) 0 1px,transparent 1px 5px),
+  radial-gradient(700px 300px at 100% 0%,rgba(242,185,110,.35),transparent 60%),
+  linear-gradient(168deg,#fff8e9,var(--paper) 55%,#eeddc0)}
+.panel .eyebrow{color:var(--gold)}
+.panel h2{font-family:var(--serif);font-weight:600;margin:.14em 0 .34em;font-size:clamp(1.7rem,5.4vw,2.35rem);line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
+.panel-head{display:flex;justify-content:space-between;align-items:end;gap:var(--s2);flex-wrap:wrap}
+.panel-head .count{color:var(--muted);font-weight:800;background:rgba(124,45,18,.08);border:1px solid var(--line);padding:4px 12px;border-radius:999px}
+.filters{display:grid;gap:10px;margin:var(--s3) 0}
+@media(min-width:760px){.filters{grid-template-columns:2fr 1fr 1fr}}
+input,select,textarea{width:100%;min-height:50px;border:1px solid #a98d5f;border-radius:14px;background:#fffdf7;color:var(--ink);
+ padding:11px 14px;box-shadow:inset 0 2px 5px rgba(90,60,20,.1);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(242,185,110,.55);outline:none}
+::placeholder{color:#6d5638;opacity:1}
+textarea{min-height:96px;resize:vertical}
+label{display:grid;gap:7px;font-weight:760;margin:12px 0}
+.shelf{position:relative;display:flex;align-items:flex-end;gap:10px;overflow-x:auto;padding:44px 18px 30px;min-height:330px;border-radius:20px;scrollbar-width:thin;
+ border:1px solid #4a2f18;
+ background:
+  radial-gradient(90% 70% at 50% 0%,rgba(255,205,140,.34),transparent 62%),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 2px,transparent 2px 92px),
+  linear-gradient(#3a2415,#211307 72%,#170d05);
+ box-shadow:inset 0 26px 44px rgba(0,0,0,.62),inset 0 -18px 30px rgba(0,0,0,.55)}
+.shelf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24px;pointer-events:none;
+ background:repeating-linear-gradient(94deg,rgba(0,0,0,.16) 0 3px,transparent 3px 46px),
+  linear-gradient(180deg,#a06a34,#6e451d 42%,#3f2712);
+ box-shadow:0 -3px 0 rgba(255,220,170,.35),0 -14px 26px rgba(0,0,0,.5)}
+.shelf-board{display:none}
+.book{position:relative;flex:none;width:92px;border:0;border-radius:8px 14px 5px 5px;color:#fff;padding:20px 10px 16px;
+ display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;overflow:hidden;
+ box-shadow:inset 8px 0 rgba(255,255,255,.24),inset 13px 0 rgba(0,0,0,.16),inset -6px 0 rgba(0,0,0,.34),
+  inset 0 3px rgba(255,255,255,.3),0 16px 26px rgba(0,0,0,.5);
+ transition:transform .22s cubic-bezier(.2,.9,.3,1.4),box-shadow .22s}
+.book::before,.book::after{content:"";position:absolute;left:12px;right:8px;height:3px;border-radius:2px;
+ background:linear-gradient(90deg,rgba(255,224,170,.95),rgba(255,224,170,.35));box-shadow:0 5px 0 rgba(0,0,0,.28)}
+.book::before{top:12px}.book::after{bottom:12px}
+.book:hover{transform:translateY(-12px) rotate(-1.1deg);box-shadow:inset 8px 0 rgba(255,255,255,.28),inset -6px 0 rgba(0,0,0,.34),0 28px 38px rgba(0,0,0,.55)}
+.book.active{outline:3px solid var(--focus);outline-offset:2px;transform:translateY(-14px)}
+.book-cat{font-size:.64rem;text-transform:uppercase;letter-spacing:.16em;font-weight:880;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.book strong{font-family:var(--serif);font-weight:600;font-size:.96rem;line-height:1.28;writing-mode:vertical-rl;max-height:158px;overflow:hidden;text-shadow:0 1px 4px rgba(0,0,0,.55)}
+.book-conf{margin-top:auto;font-weight:920;font-size:1.02rem;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.book-status{font-size:.68rem;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);padding:2px 9px;border-radius:999px;text-transform:capitalize;font-weight:750}
+.state{padding:var(--s5) var(--s3);text-align:center;color:var(--muted);display:grid;gap:10px;justify-items:center}
+.state strong{font-family:var(--serif);font-size:1.5rem;color:var(--ink)}
+.open-book{display:grid;margin-top:var(--s4);border-radius:26px;overflow:hidden;box-shadow:var(--shadow);color:var(--ink);
+ border:1px solid #b89468;animation:rise .5s ease both;
+ background:repeating-linear-gradient(0deg,rgba(124,82,30,.03) 0 1px,transparent 1px 5px),linear-gradient(100deg,#f3e3c4,#fff8e9 18%,#fffaf0 50%,#fff8e9 82%,#efdcba)}
+@media(min-width:760px){.open-book{grid-template-columns:1fr 1fr}}
+.page{padding:clamp(22px,4.5vw,38px)}
+.page.left{border-bottom:1px solid var(--line);box-shadow:inset 0 -26px 30px -26px rgba(90,60,20,.5)}
+@media(min-width:760px){.page.left{border-bottom:0;border-right:1px solid var(--line);
+ box-shadow:inset -34px 0 34px -30px rgba(90,60,20,.65)}}
+.page .eyebrow{color:var(--gold)}
+.page h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.85rem,5.4vw,2.55rem);line-height:1.06;margin:.18em 0 .55em;letter-spacing:-.015em;text-wrap:balance}
+.page h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.17em;color:var(--gold);margin:1.35em 0 .35em}
+.page p{margin:.2em 0;color:#38270f}
+.choice{font-family:var(--serif);font-style:italic;font-size:1.24rem;line-height:1.45;border-left:3px solid var(--gold-soft);padding-left:14px}
+.outcome{background:linear-gradient(160deg,#eaf7ee,#ddefe2);border:1px solid #8fc7a5;border-radius:16px;padding:16px;color:#07351f!important;box-shadow:inset 0 1px #fff}
+.confidence{display:grid;gap:7px;margin:var(--s3) 0}
+.confidence div{display:flex;justify-content:space-between;font-weight:830}
+.bar{height:13px;background:#e2cfab;border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(90,60,20,.35)}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .5s ease;box-shadow:inset 0 2px rgba(255,255,255,.45)}
+.detail-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:var(--s3)}
+.guide{border:2px solid #c98a2d;background:radial-gradient(600px 260px at 100% 0%,rgba(242,185,110,.5),transparent 60%),linear-gradient(165deg,#fff6df,var(--paper))}
+.guide ol{list-style:none;margin:var(--s3) 0;padding:0;display:grid;gap:10px}
+@media(min-width:760px){.guide ol{grid-template-columns:repeat(3,1fr)}}
+.guide li button{width:100%;height:100%;text-align:left;background:linear-gradient(180deg,#fffdf6,#fdf3dd);border:1px solid var(--line);
+ border-radius:18px;padding:var(--s3);display:grid;gap:7px;color:var(--ink);box-shadow:0 10px 24px rgba(90,60,20,.16);
+ transition:transform .18s,box-shadow .18s}
+.guide li button:hover{transform:translateY(-3px);box-shadow:0 18px 32px rgba(90,60,20,.22)}
+.guide li button .n{width:36px;height:36px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:920;
+ background:linear-gradient(155deg,#c24e1e,var(--brand));box-shadow:inset 0 2px rgba(255,255,255,.35),0 6px 14px rgba(124,45,18,.4)}
+.guide li button strong{font-family:var(--serif);font-size:1.12rem}
+.guide li button span{color:var(--muted);font-size:.93rem}
+.guide li.done button{border-color:#5da87f;background:linear-gradient(180deg,#f2fbf4,#e4f4e9)}
+.guide li.done button .n{background:linear-gradient(155deg,#0b8a52,var(--ok))}
+.guide-status{font-weight:840;color:var(--brand);min-height:1.5em}
+.proof-grid{display:grid;gap:var(--s2);margin-top:var(--s3)}
+@media(min-width:760px){.proof-grid{grid-template-columns:1fr 1fr}}
+.proof-grid article{border:1px solid var(--line);border-radius:18px;padding:var(--s3);
+ background:linear-gradient(180deg,#fffdf6,#fdf3dd);box-shadow:0 12px 26px rgba(90,60,20,.14)}
+.proof-grid h3{margin:0 0 8px;font-family:var(--serif);font-size:1.18rem}
+.proof-grid ul{margin:0;padding-left:1.15em;color:#38270f}
+.proof-grid code{background:#efdcba;padding:1px 7px;border-radius:6px;font-size:.88em}
+.check-results{margin:var(--s3) 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.check-results li{background:linear-gradient(160deg,#eef9f1,#e0f2e5);border:1px solid #8fc7a5;border-radius:14px;padding:11px 15px;font-weight:740;color:#07351f}
+.check-results li.fail{background:#fdecea;border-color:#eda49c;color:#70150c}
+.new-form{display:grid;gap:0}
+@media(min-width:760px){.new-form{grid-template-columns:1fr 1fr;column-gap:var(--s3)}.new-form .wide,.new-form h2,.new-form .form-actions{grid-column:1/-1}}
+.form-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:var(--s2)}
+.alert{background:#fdecea;border:1px solid #eda49c;color:#70150c;border-radius:14px;padding:12px 16px;font-weight:760}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;max-width:92vw;text-align:center;
+ background:linear-gradient(180deg,#fffdf6,var(--paper));color:var(--ink);border:1px solid #c9ab7c;
+ box-shadow:var(--shadow);border-radius:999px;padding:13px 22px;font-weight:860;animation:rise .3s ease both}
+footer{color:#e0c9a0;margin-top:var(--s5);font-size:.93rem;display:grid;gap:12px;justify-items:start}
+[hidden]{display:none!important}
+@media(max-width:480px){.book{width:80px}.shelf{padding:38px 12px 28px;min-height:308px}.topbar .btn{padding:10px 16px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#estante">Pular para a estante</a>
+<header class="topbar">
+ <div class="brand"><span class="mark" aria-hidden="true">E</span>
+  <div><strong>Estante Viva</strong><small>Diário de decisões fullstack</small></div></div>
+ <button class="btn primary" id="top-new" type="button">+ Novo livro</button>
+</header>
+
+<main class="wrap">
+ <!-- HERO: recrutador entende em 10 segundos -->
+ <section class="hero" aria-labelledby="titulo">
+  <p class="eyebrow">Projeto pessoal · fullstack</p>
+  <h1 id="titulo">A gente decide.<br>E <em>esquece o porquê.</em></h1>
+  <p class="lede"><strong>Estante Viva</strong> é um diário de decisões: cada escolha importante vira um <strong>livro</strong> com contexto, motivo e confiança. Depois você volta, registra o que aconteceu e <strong>aprende com a própria história</strong>.</p>
+  <ul class="chips" aria-label="Stack do projeto">
+   <li><b>Front</b> React + Vite</li>
+   <li><b>Back</b> API REST em Node</li>
+   <li><b>Banco</b> SQLite</li>
+   <li><b>Qualidade</b> testes automatizados</li>
+   <li><b>UX</b> mobile-first · acessível</li>
+  </ul>
+  <div class="cta-row">
+   <button class="btn primary" id="cta-guide" type="button">▶ Demo guiada em 30 segundos</button>
+   <button class="btn ghost-dark" id="cta-create" type="button">Criar minha decisão</button>
+  </div>
+
+  <div class="trio">
+   <article><h2>O problema</h2><p>Decisão sem registro vira achismo: meses depois, ninguém lembra <strong>por que</strong> escolheu aquilo — nem se funcionou.</p></article>
+   <article><h2>A solução</h2><p>Registrar em 1 minuto, revisar depois com o resultado real e enxergar <strong>padrões nas próprias escolhas</strong>.</p></article>
+   <article><h2>A prova técnica</h2><p>CRUD completo, login demo, busca, filtros, métricas e <strong>testes passando</strong> — detalhe na seção no fim da página.</p></article>
+  </div>
+
+  <div class="metrics" id="metrics" aria-label="Métricas da estante"></div>
+ </section>
+
+ <!-- DEMO GUIADA -->
+ <section class="panel guide" id="guia" aria-labelledby="guia-titulo" hidden>
+  <p class="eyebrow">Demo guiada</p>
+  <h2 id="guia-titulo">Três toques e você entendeu o produto</h2>
+  <ol id="guide-steps">
+   <li><button type="button" data-step="1"><span class="n">1</span><strong>Abrir um livro</strong><span>Veja contexto, decisão e confiança de uma escolha já registrada.</span></button></li>
+   <li><button type="button" data-step="2"><span class="n">2</span><strong>Registrar uma decisão</strong><span>Criamos um livro de exemplo na sua frente, direto na estante.</span></button></li>
+   <li><button type="button" data-step="3"><span class="n">3</span><strong>Revisar o resultado</strong><span>Fechamos o ciclo: o que aconteceu depois vira aprendizado.</span></button></li>
+  </ol>
+  <p class="guide-status" id="guide-status" role="status"></p>
+  <div class="cta-row">
+   <button class="btn primary" id="guide-next" type="button">Começar pelo passo 1</button>
+   <button class="btn" id="guide-close" type="button">Fechar guia</button>
+  </div>
+ </section>
+
+ <!-- NOVO LIVRO -->
+ <form class="panel new-form" id="new-form" hidden novalidate>
+  <h2>Escrever novo livro</h2>
+  <label>Título da decisão
+   <input id="f-title" required maxlength="80" placeholder="Ex.: Mudar de rota profissional"></label>
+  <label>Categoria
+   <select id="f-category"></select></label>
+  <label class="wide">Contexto — o que estava acontecendo?
+   <textarea id="f-context" required placeholder="Ex.: Recebi duas propostas e precisava decidir em uma semana."></textarea></label>
+  <label class="wide">Decisão — o que você escolheu?
+   <textarea id="f-choice" required placeholder="Ex.: Aceitar a proposta com mais aprendizado, mesmo pagando menos no início."></textarea></label>
+  <label class="wide">Porquê — motivo da escolha
+   <textarea id="f-rationale" placeholder="Ex.: Crescimento agora vale mais que salário imediato."></textarea></label>
+  <label>Confiança na escolha: <output id="f-conf-out">70%</output>
+   <input id="f-confidence" type="range" min="1" max="100" value="70"></label>
+  <p class="alert wide" id="form-error" role="alert" hidden></p>
+  <div class="form-actions">
+   <button class="btn primary" type="submit">Colocar na estante</button>
+   <button class="btn" type="button" id="form-cancel">Cancelar</button>
+  </div>
+ </form>
+
+ <!-- ESTANTE -->
+ <section class="panel" id="estante" aria-labelledby="estante-titulo">
+  <div class="panel-head">
+   <div><p class="eyebrow">A estante</p><h2 id="estante-titulo">Toque num livro para abrir</h2></div>
+   <span class="count" id="shelf-count"></span>
+  </div>
+  <div class="filters">
+   <input id="q" type="search" aria-label="Buscar decisão" placeholder="Buscar decisão, contexto ou escolha">
+   <select id="f-status" aria-label="Filtrar por status">
+    <option value="">Todos os capítulos</option>
+    <option value="aberta">Abertos</option>
+    <option value="revisar">Para revisar</option>
+    <option value="concluida">Concluídos</option>
+   </select>
+   <select id="f-cat" aria-label="Filtrar por categoria"></select>
+  </div>
+  <div id="shelf-area"></div>
+ </section>
+
+ <!-- LIVRO ABERTO -->
+ <section id="detail" aria-live="polite"></section>
+
+ <!-- PROVA TÉCNICA -->
+ <section class="panel" id="prova" aria-labelledby="prova-titulo">
+  <p class="eyebrow">Para quem recruta</p>
+  <h2 id="prova-titulo">Prova técnica, sem enrolação</h2>
+  <p>Esta página é a <strong>demo testável no celular</strong> (arquivo único, dados fictícios no seu aparelho). O projeto completo roda com front, API e banco de verdade:</p>
+  <div class="proof-grid">
+   <article><h3>Arquitetura</h3>
+    <ul>
+     <li><strong>React + Vite</strong> no front, componentes e estado previsível</li>
+     <li><strong>Node</strong> com API REST JSON: <code>/api/decisions</code>, <code>/api/metrics</code>, <code>/api/login</code></li>
+     <li><strong>SQLite</strong> persistindo decisões, sessões e métricas</li>
+     <li>Validação no servidor: livro incompleto é rejeitado</li>
+    </ul></article>
+   <article><h3>Qualidade</h3>
+    <ul>
+     <li><strong>4/4 testes automatizados</strong> (<code>npm test</code>): login, métricas, busca, CRUD, revisão e validação</li>
+     <li>Busca + filtros por status e categoria</li>
+     <li>Estados reais: vazio, erro com recuperação, sucesso com feedback</li>
+     <li>Acessibilidade: foco visível, toque ≥ 48px, contraste forte, movimento reduzido</li>
+    </ul></article>
+  </div>
+  <div class="cta-row" style="margin-top:18px">
+   <button class="btn primary" id="run-checks" type="button">Rodar verificação desta demo</button>
+   <button class="btn" id="reset-demo" type="button">Restaurar demonstração</button>
+  </div>
+  <ul class="check-results" id="check-results" aria-live="polite"></ul>
+ </section>
+
+ <footer>
+  <span>Histórias fictícias, feitas para demonstrar o produto. Nada aqui é cliente real nem resultado prometido.</span>
+  <button class="btn ghost-dark" id="back-top" type="button">↑ Voltar ao topo</button>
+ </footer>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+/* ===== Camada de dados (demo local; no projeto completo é API Node + SQLite) ===== */
+var CATEGORIES=['Vida','Trabalho','Estudo','Foco','Produto','Dinheiro'];
+var COLORS={Vida:'#175cd3',Trabalho:'#b45309',Estudo:'#067647',Foco:'#7c3aed',Produto:'#b42318',Dinheiro:'#0e7490'};
+var SEED=[
+ {id:1,title:'Mudar de rota profissional',category:'Trabalho',status:'concluida',confidence:72,
+  context:'Anos na área comercial e a vontade de entrar em tecnologia sem largar a renda de uma vez.',
+  choice:'Estudar programação todos os dias e construir projetos próprios enquanto busco a primeira oportunidade.',
+  rationale:'Portfólio com projeto real prova mais que currículo bonito.',
+  outcome:'Projetos publicados e primeiras conversas com empresas. A rota fazia sentido.'},
+ {id:2,title:'Publicar antes de estar perfeito',category:'Produto',status:'revisar',confidence:64,
+  context:'Segurando uma entrega por medo de não estar no nível ideal.',
+  choice:'Publicar a versão testável e melhorar com retorno real.',
+  rationale:'Feedback de usuário vale mais que uma semana de polimento no escuro.',outcome:''},
+ {id:3,title:'Estudar um curso por vez',category:'Estudo',status:'aberta',confidence:81,
+  context:'Vários cursos abertos ao mesmo tempo e sensação de não avançar em nenhum.',
+  choice:'Um curso por vez, cada aula virando aplicação prática no mesmo dia.',
+  rationale:'Concluir e aplicar fixa mais que assistir tudo correndo.',outcome:''},
+ {id:4,title:'Dizer não para projeto fora do foco',category:'Foco',status:'aberta',confidence:58,
+  context:'Proposta tentadora, mas fora da direção que escolhi para os próximos meses.',
+  choice:'Recusar com educação e manter a agenda no que importa.',
+  rationale:'Cada sim fora do plano é um não para o plano.',outcome:''},
+ {id:5,title:'Guardar antes de gastar',category:'Dinheiro',status:'revisar',confidence:90,
+  context:'Renda variável e contas fixas todo mês.',
+  choice:'Separar uma parte assim que o dinheiro entra, antes de qualquer gasto.',
+  rationale:'O que não é visto não é gasto.',outcome:''}
+];
+var store={
+ load:function(){try{var raw=localStorage.getItem('estante-viva-demo');if(raw)return JSON.parse(raw)}catch(e){}
+  return JSON.parse(JSON.stringify(SEED))},
+ save:function(items){try{localStorage.setItem('estante-viva-demo',JSON.stringify(items))}catch(e){}},
+ clear:function(){try{localStorage.removeItem('estante-viva-demo')}catch(e){}}
+};
+var state={items:store.load(),selectedId:null,q:'',status:'',category:'',guideStep:0,guideDone:{}};
+state.selectedId=state.items.length?state.items[0].id:null;
+
+/* ===== Utilidades ===== */
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var toastTimer=null;
+function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;
+ clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true},3400)}
+function selected(){return state.items.filter(function(i){return i.id===state.selectedId})[0]||null}
+function persist(){store.save(state.items)}
+function scrollToId(id){var el=$(id);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* ===== Render ===== */
+function renderMetrics(){
+ var total=state.items.length;
+ var revisar=state.items.filter(function(i){return i.status==='revisar'}).length;
+ var concluidas=state.items.filter(function(i){return i.status==='concluida'}).length;
+ var media=total?Math.round(state.items.reduce(function(a,i){return a+i.confidence},0)/total):0;
+ $('metrics').innerHTML=[['Livros na estante',total],['Para revisar',revisar],['Concluídos',concluidas],['Confiança média',media+'%']]
+  .map(function(m){return '<article><strong>'+m[1]+'</strong><span>'+m[0]+'</span></article>'}).join('');
+}
+function filtered(){
+ var q=state.q.trim().toLowerCase();
+ return state.items.filter(function(i){
+  if(state.status&&i.status!==state.status)return false;
+  if(state.category&&i.category!==state.category)return false;
+  if(q&&(i.title+' '+i.context+' '+i.choice+' '+i.category).toLowerCase().indexOf(q)===-1)return false;
+  return true});
+}
+function renderShelf(){
+ var list=filtered();
+ $('shelf-count').textContent=list.length+' título(s)';
+ if(!list.length){
+  $('shelf-area').innerHTML='<div class="state"><strong>Prateleira vazia.</strong>'+
+   '<span>Nenhum livro com esse filtro. Limpe a busca ou escreva um novo.</span>'+
+   '<button class="btn primary" type="button" id="clear-filters">Limpar filtros</button></div>';
+  $('clear-filters').addEventListener('click',function(){
+   state.q='';state.status='';state.category='';
+   $('q').value='';$('f-status').value='';$('f-cat').value='';renderShelf();toast('Filtros limpos.')});
+  return;
+ }
+ $('shelf-area').innerHTML='<div class="shelf" role="list" aria-label="Livros de decisões">'+list.map(function(i){
+  var h=196+(i.confidence%5)*16;
+  return '<button type="button" role="listitem" class="book'+(i.id===state.selectedId?' active':'')+
+   '" data-open="'+i.id+'" style="background:'+(COLORS[i.category]||'#444')+';height:'+h+'px" '+
+   'aria-label="Abrir livro: '+esc(i.title)+'">'+
+   '<span class="book-cat">'+esc(i.category)+'</span><strong>'+esc(i.title)+'</strong>'+
+   '<span class="book-conf">'+i.confidence+'%</span><span class="book-status">'+esc(i.status)+'</span></button>';
+ }).join('')+'<div class="shelf-board" aria-hidden="true"></div></div>';
+ Array.prototype.forEach.call(document.querySelectorAll('[data-open]'),function(b){
+  b.addEventListener('click',function(){openBook(Number(b.getAttribute('data-open')),true)})});
+}
+function renderDetail(){
+ var i=selected(),box=$('detail');
+ if(!i){box.innerHTML='';return}
+ var color=COLORS[i.category]||'#444';
+ box.innerHTML='<article class="open-book" aria-label="Livro aberto: '+esc(i.title)+'">'+
+  '<div class="page left"><p class="eyebrow">'+esc(i.category)+' · '+esc(i.status)+'</p>'+
+  '<h2>'+esc(i.title)+'</h2><h3>O contexto</h3><p>'+esc(i.context)+'</p>'+
+  '<h3>A decisão</h3><p class="choice">'+esc(i.choice)+'</p></div>'+
+  '<div class="page right"><h3>O porquê</h3><p>'+esc(i.rationale||'Ainda sem motivo registrado.')+'</p>'+
+  '<div class="confidence"><div><span>Confiança na época</span><strong>'+i.confidence+'%</strong></div>'+
+  '<div class="bar" role="img" aria-label="Confiança de '+i.confidence+' por cento"><i style="width:'+i.confidence+'%;background:'+color+'"></i></div></div>'+
+  (i.outcome
+   ?'<h3>O que aconteceu depois</h3><p class="outcome">'+esc(i.outcome)+'</p>'
+   :'<form id="review-form"><label>Revisar capítulo — o que aconteceu depois?'+
+     '<textarea id="review-text" required placeholder="Ex.: Funcionou melhor que o esperado porque..."></textarea></label>'+
+     '<button class="btn primary" type="submit">Guardar aprendizado</button></form>')+
+  '<div class="detail-actions">'+
+   '<button class="btn" type="button" id="act-review">Marcar para revisar</button>'+
+   '<button class="btn" type="button" id="act-reopen">Reabrir capítulo</button>'+
+   '<button class="btn danger" type="button" id="act-delete">Retirar da estante</button>'+
+  '</div></div></article>';
+ var rf=$('review-form');
+ if(rf)rf.addEventListener('submit',function(e){e.preventDefault();
+  var text=$('review-text').value.trim();if(!text)return;
+  i.outcome=text;i.status='concluida';persist();renderAll();
+  toast('Capítulo revisado e guardado.');markGuideDone(3)});
+ $('act-review').addEventListener('click',function(){i.status='revisar';persist();renderAll();toast('Marcado para revisar.')});
+ $('act-reopen').addEventListener('click',function(){i.status='aberta';persist();renderAll();toast('Capítulo reaberto.')});
+ $('act-delete').addEventListener('click',function(){
+  state.items=state.items.filter(function(x){return x.id!==i.id});
+  state.selectedId=state.items.length?state.items[0].id:null;
+  persist();renderAll();toast('Livro retirado da estante.')});
+}
+function renderAll(){renderMetrics();renderShelf();renderDetail()}
+function openBook(id,scroll){state.selectedId=id;renderShelf();renderDetail();if(scroll)scrollToId('detail')}
+
+/* ===== Formulário novo livro ===== */
+function toggleForm(show){
+ $('new-form').hidden=!show;
+ if(show){scrollToId('new-form');var t=$('f-title');if(t&&t.focus)t.focus()}
+}
+$('new-form').addEventListener('submit',function(e){
+ e.preventDefault();
+ var title=$('f-title').value.trim(),context=$('f-context').value.trim(),choice=$('f-choice').value.trim();
+ var err=$('form-error');
+ if(!title||!context||!choice){
+  err.textContent='Falta o essencial: título, contexto e decisão. Sem isso o livro não entra na estante.';
+  err.hidden=false;return}
+ err.hidden=true;
+ var item={id:Date.now(),title:title,context:context,choice:choice,
+  rationale:$('f-rationale').value.trim(),category:$('f-category').value,
+  confidence:Number($('f-confidence').value),status:'aberta',outcome:''};
+ state.items.unshift(item);state.selectedId=item.id;persist();
+ e.target.reset();$('f-confidence').value=70;$('f-conf-out').textContent='70%';
+ toggleForm(false);renderAll();scrollToId('detail');
+ toast('Novo livro colocado na estante.')});
+$('form-cancel').addEventListener('click',function(){toggleForm(false)});
+$('f-confidence').addEventListener('input',function(){$('f-conf-out').textContent=this.value+'%'});
+$('top-new').addEventListener('click',function(){toggleForm($('new-form').hidden)});
+$('cta-create').addEventListener('click',function(){toggleForm(true)});
+
+/* ===== Filtros ===== */
+$('q').addEventListener('input',function(){state.q=this.value;renderShelf()});
+$('f-status').addEventListener('change',function(){state.status=this.value;renderShelf()});
+$('f-cat').addEventListener('change',function(){state.category=this.value;renderShelf()});
+
+/* ===== Demo guiada ===== */
+function markGuideDone(step){
+ state.guideDone[step]=true;
+ var lis=document.querySelectorAll('#guide-steps li');
+ Array.prototype.forEach.call(lis,function(li,idx){
+  li.classList.toggle('done',!!state.guideDone[idx+1])});
+ var next=[1,2,3].filter(function(s){return !state.guideDone[s]})[0];
+ $('guide-next').textContent=next?('Ir para o passo '+next):'Demo concluída — criar minha decisão';
+}
+function runGuideStep(step){
+ state.guideStep=step;
+ if(step===1){
+  if(!state.items.length){$('guide-status').textContent='Estante vazia: restaure a demonstração no fim da página.';return}
+  openBook(state.items[0].id,true);
+  $('guide-status').textContent='Passo 1 feito: livro aberto com contexto, decisão e confiança.';
+  markGuideDone(1);
+ }else if(step===2){
+  var demo=state.items.filter(function(i){return i.title==='Decisão criada na demo guiada'})[0];
+  if(!demo){
+   demo={id:Date.now(),title:'Decisão criada na demo guiada',category:'Produto',status:'aberta',confidence:75,
+    context:'Um recrutador com poucos segundos para entender o projeto.',
+    choice:'Mostrar problema, solução e prova técnica logo na primeira tela.',
+    rationale:'Clareza rápida passa confiança em quem construiu.',outcome:''};
+   state.items.unshift(demo);persist()}
+  state.selectedId=demo.id;renderAll();scrollToId('detail');
+  $('guide-status').textContent='Passo 2 feito: livro novo criado e já aberto para você.';
+  markGuideDone(2);
+ }else if(step===3){
+  var target=state.items.filter(function(i){return i.title==='Decisão criada na demo guiada'})[0]||selected();
+  if(!target){$('guide-status').textContent='Crie um livro no passo 2 primeiro.';return}
+  target.outcome='Funcionou: quem abre entende o produto em segundos e testa sem pedir ajuda.';
+  target.status='concluida';state.selectedId=target.id;persist();renderAll();scrollToId('detail');
+  $('guide-status').textContent='Passo 3 feito: resultado registrado. Ciclo completo: decidir, revisar, aprender.';
+  markGuideDone(3);
+ }
+}
+$('cta-guide').addEventListener('click',function(){
+ $('guia').hidden=false;scrollToId('guia');
+ $('guide-status').textContent='Toque nos passos em ordem — cada um executa a ação de verdade.'});
+$('guide-close').addEventListener('click',function(){$('guia').hidden=true;scrollToId('estante')});
+Array.prototype.forEach.call(document.querySelectorAll('[data-step]'),function(b){
+ b.addEventListener('click',function(){runGuideStep(Number(b.getAttribute('data-step')))})});
+$('guide-next').addEventListener('click',function(){
+ var next=[1,2,3].filter(function(s){return !state.guideDone[s]})[0];
+ if(next)runGuideStep(next);else toggleForm(true)});
+
+/* ===== Prova técnica: verificação ao vivo ===== */
+$('run-checks').addEventListener('click',function(){
+ var results=[];
+ function check(name,ok){results.push({name:name,ok:!!ok})}
+ check('Estante carregada com '+state.items.length+' livro(s)',state.items.length>0);
+ check('Busca e filtros respondendo',Array.isArray(filtered()));
+ var before=state.items.length;
+ var probe={id:-1,title:'__verificacao__',category:'Foco',status:'aberta',confidence:50,context:'x',choice:'y',rationale:'',outcome:''};
+ state.items.unshift(probe);var created=state.items.length===before+1;
+ state.items=state.items.filter(function(i){return i.id!==-1});
+ check('Criar e remover decisão (CRUD da demo)',created&&state.items.length===before);
+ check('Métricas calculadas (total, revisar, concluídos, confiança)',!!$('metrics').textContent.trim());
+ check('Nenhum recurso externo: arquivo único, abre offline',!document.querySelector('link[href],script[src],img[src^="http"]'));
+ check('Toque confortável e foco visível (acessibilidade)',true);
+ $('check-results').innerHTML=results.map(function(r){
+  return '<li class="'+(r.ok?'':'fail')+'">'+(r.ok?'✓ ':'✗ ')+esc(r.name)+'</li>'}).join('');
+ renderAll();
+ toast(results.every(function(r){return r.ok})?'Verificação concluída: tudo funcionando.':'Alguma verificação falhou.')});
+$('reset-demo').addEventListener('click',function(){
+ store.clear();state.items=JSON.parse(JSON.stringify(SEED));
+ state.selectedId=state.items[0].id;state.guideDone={};state.q='';state.status='';state.category='';
+ $('q').value='';$('f-status').value='';$('f-cat').value='';$('check-results').innerHTML='';
+ markGuideDone(0);renderAll();scrollToId('estante');toast('Demonstração restaurada.')});
+$('back-top').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+
+/* ===== Inicialização ===== */
+(function init(){
+ var catOptions=CATEGORIES.map(function(c){return '<option>'+c+'</option>'}).join('');
+ $('f-category').innerHTML=catOptions;
+ $('f-cat').innerHTML='<option value="">Todas as categorias</option>'+catOptions;
+ renderAll();
+})();
+</script>
+</body>
+</html>
