@@ -328,7 +328,7 @@ const PROJECTS = [
     technologies: ["HTML", "CSS", "JavaScript", "Three.js"],
     demoUrl: "https://somosvortyx.com.br",
     demoLabel: "Ver site e demonstrações",
-    githubUrl: "https://github.com/ruangdev0-ux/vortyx-site",
+    githubUrl: "",
   },
 ];
 
