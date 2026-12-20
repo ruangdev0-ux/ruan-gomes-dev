@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PonteDados — conferência de CSV</title>
+<meta name="description" content="Importe um CSV, confira a validação linha por linha e exporte os registros limpos. Projeto pessoal de Ruan Gomes.">
+<style>
+:root{
+  --paper:#f5f2ec; --sheet:#fdfcf9; --ink:#1c2420; --ink-2:#4c5751; --ink-3:#7d8781;
+  --line:#ddd6c9; --line-strong:#b9b09c;
+  --green:#14532d; --green-ink:#0e3d21; --green-soft:#e7efe6;
+  --rust:#a63d21; --rust-soft:#f7e9e2;
+  --amber:#8a5a12; --amber-soft:#f6ecd7;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--green);color:#fff}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.pos{color:var(--green-ink)} .neg{color:var(--rust)}
+
+/* ---------- barra superior ---------- */
+.topbar{border-bottom:1px solid var(--line-strong);background:var(--sheet)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:0 20px;height:52px;display:flex;align-items:center;gap:14px}
+.mark{width:26px;height:26px;flex:none}
+.wordmark{font:600 17px/1 var(--serif);letter-spacing:.01em}
+.wordmark span{color:var(--ink-3);font:400 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-left:10px}
+.topbar nav{margin-left:auto;display:flex;gap:2px}
+.topbar nav button{background:none;border:0;padding:8px 10px;font-size:13.5px;color:var(--ink-2);border-radius:4px}
+.topbar nav button:hover{color:var(--ink);background:var(--paper)}
+.status-dot{display:flex;align-items:center;gap:7px;font:500 11.5px var(--mono);letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-2);border-left:1px solid var(--line);padding-left:14px}
+.status-dot i{width:7px;height:7px;border-radius:50%;background:var(--green);flex:none;
+  box-shadow:0 0 0 0 rgba(20,83,45,.35);animation:pulse 2.6s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(20,83,45,.35)}70%{box-shadow:0 0 0 6px rgba(20,83,45,0)}100%{box-shadow:0 0 0 0 rgba(20,83,45,0)}}
+@media(max-width:640px){.topbar nav{display:none}.wordmark span{display:none}}
+
+/* ---------- cabeçalho editorial ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 72px}
+.masthead{padding:44px 0 30px;border-bottom:3px double var(--line-strong);position:relative}
+.stamp{position:absolute;right:4px;bottom:-15px;transform:rotate(-6deg);
+  font:700 11px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--green);
+  border:2px solid var(--green);outline:1px solid var(--green);outline-offset:2px;
+  padding:5px 10px 4px;background:var(--paper);border-radius:2px;opacity:.85;pointer-events:none}
+.kicker{font:600 11.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--green);
+  display:flex;align-items:center;gap:12px;margin:0 0 18px}
+.kicker::after{content:"";height:1px;background:var(--line-strong);flex:1}
+h1{font:500 clamp(34px,6.4vw,58px)/1.08 var(--serif);letter-spacing:-.015em;margin:0;max-width:16ch}
+h1 em{font-style:italic;color:var(--green-ink);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='7' viewBox='0 0 120 7'%3E%3Cpath d='M2 5 C 30 2, 60 6, 118 3' fill='none' stroke='%2314532d' stroke-width='2.2' stroke-linecap='round' opacity='.55'/%3E%3C/svg%3E") left bottom/100% 7px no-repeat;
+  padding-bottom:7px}
+.lede{margin:20px 0 0;max-width:58ch;font-size:17px;color:var(--ink-2)}
+.lede b{color:var(--ink);font-weight:600}
+.mast-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{appearance:none;border:1px solid var(--ink);background:var(--sheet);color:var(--ink);
+  padding:11px 18px;border-radius:3px;font-weight:600;font-size:15px;line-height:1;
+  display:inline-flex;align-items:center;gap:9px;transition:background .15s,color .15s,transform .05s}
+.btn:hover{background:var(--paper)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn-primary:hover{background:var(--green-ink)}
+.btn-primary::after{content:"→";font-weight:400;transition:transform .18s ease}
+.btn-primary:hover::after{transform:translateX(3px)}
+.btn-quiet{border-color:var(--line-strong);font-weight:500;color:var(--ink-2)}
+.btn-quiet:hover{color:var(--ink)}
+.btn[disabled]{opacity:.38;cursor:not-allowed;transform:none}
+.spec-line{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);
+  font:400 12.5px var(--mono);color:var(--ink-3);display:flex;flex-wrap:wrap;gap:6px 22px}
+.spec-line b{color:var(--ink-2);font-weight:600}
+
+/* ---------- grade de trabalho ---------- */
+.grid{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:960px){
+  .grid{grid-template-columns:360px 1fr;column-gap:44px;align-items:start}
+  .col-import{position:sticky;top:20px}
+}
+section{padding:34px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--ink);
+  padding-bottom:10px;margin-bottom:20px}
+.sec-no{font:600 12px var(--mono);color:var(--green);letter-spacing:.1em}
+.sec-head h2{font:500 24px/1.15 var(--serif);margin:0;letter-spacing:-.01em}
+.sec-head p{margin:0 0 0 auto;font-size:13px;color:var(--ink-3);text-align:right;max-width:26ch}
+@media(max-width:640px){.sec-head p{display:none}}
+
+/* importação */
+.drop{border:1.5px dashed var(--line-strong);background:var(--sheet);border-radius:3px;
+  padding:26px 22px;text-align:left;transition:border-color .15s,background .15s}
+.drop.drag{border-color:var(--green);background:var(--green-soft)}
+.drop h3{font:500 19px var(--serif);margin:0 0 6px}
+.drop p{margin:0 0 18px;color:var(--ink-2);font-size:14.5px}
+.drop .row{display:flex;flex-wrap:wrap;gap:10px}
+.schema{margin-top:22px;border:1px solid var(--line);background:var(--sheet)}
+.schema h3{margin:0;padding:12px 16px;font:600 11.5px var(--mono);letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-2);border-bottom:1px solid var(--line)}
+.schema table{width:100%;border-collapse:collapse;font-size:13.5px}
+.schema td{padding:8px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+.schema tr:last-child td{border-bottom:0}
+.schema td:first-child{font-family:var(--mono);font-size:12.5px;color:var(--green-ink);white-space:nowrap;width:38%}
+.schema td:last-child{color:var(--ink-2)}
+.rules{margin:18px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--ink-2)}
+.rules li{padding:7px 0 7px 22px;position:relative;border-bottom:1px dotted var(--line)}
+.rules li:last-child{border-bottom:0}
+.rules li::before{content:"—";position:absolute;left:0;color:var(--line-strong)}
+.rules b{color:var(--ink);font-weight:600}
+
+/* relatório do lote */
+.report{border:1px solid var(--line-strong);background:var(--sheet)}
+.report-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;
+  padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.report-top .file{font:600 15px var(--mono);word-break:break-all}
+.report-top .when{margin-left:auto;font:400 12px var(--mono);color:var(--ink-3)}
+.report-verdict{padding:14px 18px;font-size:15px;color:var(--ink-2);border-bottom:1px solid var(--line)}
+.report-verdict b{color:var(--ink)}
+.quality{display:flex;align-items:center;gap:16px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.quality .pct{font:500 40px/1 var(--serif)}
+.quality .pct small{font-size:18px;color:var(--ink-3)}
+.quality-track{flex:1}
+.quality-track .bar{height:8px;background:var(--rust-soft);position:relative}
+.quality-track .bar i{position:absolute;inset:0 auto 0 0;background:var(--green);width:0;transition:width .6s ease}
+.quality-track p{margin:8px 0 0;font-size:13px;color:var(--ink-2)}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr)}
+.ledger div{padding:14px 18px;border-right:1px solid var(--line)}
+.ledger div:last-child{border-right:0}
+.ledger dt{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0}
+.ledger dd{margin:4px 0 0;font:500 26px/1.1 var(--serif)}
+details.errors{border-top:1px solid var(--line)}
+details.errors summary{padding:13px 18px;cursor:pointer;font-weight:600;font-size:14.5px;
+  color:var(--rust);list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.errors summary::-webkit-details-marker{display:none}
+details.errors summary::after{content:"+";font-family:var(--mono);color:var(--ink-3)}
+details.errors[open] summary::after{content:"–"}
+details.errors ul{margin:0;padding:0 18px 16px;list-style:none}
+details.errors li{font:400 13px var(--mono);color:var(--ink-2);padding:6px 0;border-top:1px dotted var(--line)}
+
+/* métricas */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);border:1px solid var(--line-strong);background:var(--sheet)}
+@media(min-width:720px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{padding:18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kpi:nth-child(2n){border-right:0}
+.kpi:nth-child(n+3){border-bottom:0}
+@media(min-width:720px){
+  .kpi{border-bottom:0}.kpi:nth-child(2n){border-right:1px solid var(--line)}
+  .kpi:last-child{border-right:0}
+}
+.kpi small{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.kpi .value{font:500 clamp(21px,3.4vw,28px)/1.15 var(--serif);margin-top:8px;white-space:nowrap}
+.kpi .hint{font-size:12.5px;color:var(--ink-3);margin-top:5px}
+.panels{display:grid;grid-template-columns:1fr;gap:28px;margin-top:30px}
+@media(min-width:720px){.panels{grid-template-columns:1.25fr 1fr}}
+.panel h3{font:600 11.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-2);margin:0 0 4px;display:flex;justify-content:space-between;gap:10px}
+.panel h3 span{color:var(--ink-3);letter-spacing:0;text-transform:none;font-weight:400}
+.cat-row{display:grid;grid-template-columns:1fr auto;gap:3px 14px;width:100%;text-align:left;
+  background:none;border:0;border-bottom:1px solid var(--line);padding:11px 8px 11px 2px;border-radius:0}
+.cat-row:hover{background:var(--sheet)}
+.cat-row b{font-weight:600;font-size:15px}
+.cat-row .amount{font-family:var(--mono);font-size:13.5px;text-align:right}
+.cat-row .bar{grid-column:1/-1;height:4px;background:var(--line);position:relative}
+.cat-row .bar i{position:absolute;inset:0 auto 0 0;background:var(--green);width:0;transition:width .6s ease}
+.cat-row.negative .bar i{background:var(--rust)}
+.cat-row.active{background:var(--green-soft);box-shadow:inset 3px 0 0 var(--green);padding-left:10px}
+.cat-row .count{grid-column:1/-1;font-size:12px;color:var(--ink-3)}
+.months{display:flex;align-items:flex-end;gap:18px;min-height:168px;
+  border-bottom:1px solid var(--line-strong);padding-top:10px}
+.month{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.month b{font:500 12.5px var(--mono);white-space:nowrap}
+.month .col{width:min(44px,100%);background:var(--green);height:0;transition:height .6s ease}
+.month.negative .col{background:var(--rust)}
+.month span{font:400 11.5px var(--mono);color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.empty{border:1px dashed var(--line-strong);background:var(--sheet);padding:22px;
+  color:var(--ink-2);font-size:14.5px;text-align:center}
+.empty b{color:var(--ink)}
+
+/* registros */
+.filters{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:14px}
+@media(min-width:720px){.filters{grid-template-columns:1.4fr 1fr 1fr}}
+.filters input,.filters select{width:100%;padding:11px 12px;border:1px solid var(--line-strong);
+  background:var(--sheet);border-radius:3px;font-size:15px}
+.filters input::placeholder{color:var(--ink-3)}
+.segmented{display:inline-flex;border:1px solid var(--line-strong);border-radius:3px;overflow:hidden;background:var(--sheet)}
+.segmented button{background:none;border:0;border-right:1px solid var(--line);padding:9px 16px;
+  font-size:14px;font-weight:500;color:var(--ink-2)}
+.segmented button:last-child{border-right:0}
+.segmented button.active{background:var(--ink);color:var(--sheet)}
+.filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:6px}
+.result-line{margin-left:auto;font-size:13.5px;color:var(--ink-2);display:flex;gap:16px;flex-wrap:wrap}
+.result-line b{font-family:var(--mono);font-weight:600}
+table.records{width:100%;border-collapse:collapse;background:var(--sheet);
+  border:1px solid var(--line-strong);margin-top:12px}
+table.records th{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-3);text-align:left;padding:11px 14px;border-bottom:1px solid var(--line-strong)}
+table.records td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+table.records tr:last-child td{border-bottom:0}
+table.records tbody tr:hover{background:var(--paper)}
+td.desc b{font-weight:600;display:block}
+td.desc small{color:var(--ink-3);font-family:var(--mono);font-size:11.5px}
+td.cat{color:var(--ink-2);font-size:14px;white-space:nowrap}
+td.date{font-family:var(--mono);font-size:13px;color:var(--ink-2);white-space:nowrap}
+td.amount{text-align:right;font-family:var(--mono);font-size:14.5px;font-weight:600;white-space:nowrap}
+td.amount small{display:block;font-weight:400;font-size:11px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.07em}
+@media(max-width:640px){
+  table.records th:nth-child(2),table.records td.cat{display:none}
+  table.records td{padding:12px 8px}
+  table.records th{padding:10px 8px}
+  td.date{font-size:12px}
+  td.amount{font-size:13px}
+  td.desc b{font-size:15px}
+  td.desc small{font-size:11px;white-space:nowrap}
+  td.desc small::after{content:" · " attr(data-cat)}
+}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.actions .spacer{flex:1}
+.btn-danger{border-color:var(--line-strong);color:var(--rust);font-weight:500}
+.btn-danger:hover{background:var(--rust-soft)}
+
+/* rodapé técnico */
+.tech{margin-top:52px;border-top:3px double var(--line-strong);padding-top:26px;
+  display:grid;grid-template-columns:1fr;gap:26px}
+@media(min-width:820px){.tech{grid-template-columns:1.2fr 1fr 1fr}}
+.tech h3{font:600 11.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin:0 0 12px}
+.tech p,.tech li{font-size:14px;color:var(--ink-2)}
+.tech p{margin:0}
+.tech ul{margin:0;padding:0;list-style:none}
+.tech li{padding:5px 0;border-bottom:1px dotted var(--line)}
+.tech li:last-child{border-bottom:0}
+.tech code{font:400 12.5px var(--mono);color:var(--green-ink)}
+.colophon{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);
+  display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--ink-3)}
+.colophon button{background:none;border:0;padding:0;color:var(--ink-2);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  background:var(--ink);color:var(--sheet);padding:12px 18px;border-radius:3px;font-size:14.5px;
+  box-shadow:0 10px 30px rgba(28,36,32,.25);transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center;z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <svg class="mark" viewBox="0 0 26 26" aria-hidden="true">
+      <rect x="1" y="1" width="24" height="24" fill="none" stroke="#1c2420" stroke-width="1.6"/>
+      <path d="M4 18h18M7 18v-4.5M13 18v-7M19 18v-4.5M5.5 13.5C8 9.8 10.4 8 13 8s5 1.8 7.5 5.5" fill="none" stroke="#14532d" stroke-width="1.8" stroke-linecap="square"/>
+    </svg>
+    <div class="wordmark">PonteDados<span>conferência de CSV</span></div>
+    <nav aria-label="Seções">
+      <button type="button" data-go="#importar">Importar</button>
+      <button type="button" data-go="#metricas">Métricas</button>
+      <button type="button" data-go="#registros">Registros</button>
+      <button type="button" data-go="#tecnica">Ficha técnica</button>
+    </nav>
+    <div class="status-dot"><i aria-hidden="true"></i>Demo local</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="masthead">
+    <p class="kicker">Projeto pessoal · Python · FastAPI · SQL · React</p>
+    <h1>Arquivo bagunçado entra. <em>Registro conferido</em> sai.</h1>
+    <p class="lede">Uma mesa de conferência para CSV financeiro: cada linha é validada,
+      o que está errado é <b>apontado com o motivo</b> em vez de sumir, e só o que passou
+      entra nas métricas por categoria e por mês.</p>
+    <div class="mast-actions">
+      <button class="btn btn-primary" id="heroSample" type="button">Rodar o exemplo</button>
+      <button class="btn btn-quiet" type="button" data-go="#importar">Importar meu CSV</button>
+    </div>
+    <div class="spec-line">
+      <span><b>Formato</b> data · descrição · categoria · valor</span>
+      <span><b>Limites</b> 5 MB · 10.000 linhas</span>
+      <span><b>Dinheiro</b> centavos inteiros, sem float</span>
+      <span><b>Testes</b> 10 na API</span>
+    </div>
+    <span class="stamp" aria-hidden="true">Conferido ✓</span>
+  </div>
+
+  <div class="grid">
+    <div class="col-import">
+      <section id="importar" aria-labelledby="h-importar">
+        <div class="sec-head">
+          <span class="sec-no">01</span><h2 id="h-importar">Importar</h2>
+          <p>Arraste o arquivo ou escolha do aparelho.</p>
+        </div>
+        <div class="drop" id="drop">
+          <h3>Solte o CSV aqui</h3>
+          <p>Aceita data brasileira (<span class="num">05/01/2026</span>) ou ISO, e valor
+             como <span class="num">1.234,56</span>. Colunas em inglês também entram.</p>
+          <div class="row">
+            <button class="btn btn-primary" id="sample" type="button">Usar o exemplo</button>
+            <label class="btn" for="file">Escolher arquivo</label>
+            <input class="sr" id="file" type="file" accept=".csv,text/csv">
+          </div>
+        </div>
+
+        <div class="schema">
+          <h3>Colunas esperadas</h3>
+          <table>
+            <tr><td>data</td><td>05/01/2026, 05-01-2026 ou 2026-01-05</td></tr>
+            <tr><td>descricao</td><td>Texto livre, espaços repetidos são limpos</td></tr>
+            <tr><td>categoria</td><td>Agrupa as métricas; caixa é normalizada</td></tr>
+            <tr><td>valor</td><td>Positivo é entrada, negativo é saída</td></tr>
+            <tr><td>external_id</td><td>Opcional; repetido é rejeitado como duplicado</td></tr>
+          </table>
+        </div>
+
+        <ul class="rules">
+          <li><b>Data impossível</b> (32/13/2026) é rejeitada, não corrigida em silêncio.</li>
+          <li><b>Valor zero</b> e campo vazio também ficam de fora, com o número da linha.</li>
+          <li>Uma linha ruim <b>não derruba o lote</b>: o resto importa normalmente.</li>
+          <li>Nada sai do aparelho nesta demo; a API faz o mesmo no servidor.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="col-results">
+      <section id="lote" aria-labelledby="h-lote">
+        <div class="sec-head">
+          <span class="sec-no">02</span><h2 id="h-lote">Conferência do lote</h2>
+          <p>O que entrou, o que ficou de fora e por quê.</p>
+        </div>
+        <div class="report" id="report" aria-live="polite"></div>
+      </section>
+
+      <section id="metricas" aria-labelledby="h-metricas">
+        <div class="sec-head">
+          <span class="sec-no">03</span><h2 id="h-metricas">Métricas</h2>
+          <p>Calculadas só com os registros válidos.</p>
+        </div>
+        <div class="kpis" id="kpis"></div>
+        <div class="panels">
+          <div class="panel">
+            <h3>Por categoria <span>toque para filtrar</span></h3>
+            <div id="cats"></div>
+          </div>
+          <div class="panel">
+            <h3>Saldo por mês</h3>
+            <div class="months" id="months"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="registros" aria-labelledby="h-registros">
+        <div class="sec-head">
+          <span class="sec-no">04</span><h2 id="h-registros">Registros limpos</h2>
+          <p>Busque, filtre, ordene e exporte.</p>
+        </div>
+        <div class="filters">
+          <input id="q" type="search" placeholder="Buscar na descrição…" aria-label="Buscar na descrição">
+          <select id="cat" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option></select>
+          <select id="sort" aria-label="Ordenar registros">
+            <option value="date-desc">Data, mais recente</option>
+            <option value="date-asc">Data, mais antiga</option>
+            <option value="amount-desc">Valor, maior primeiro</option>
+            <option value="amount-asc">Valor, menor primeiro</option>
+            <option value="desc-asc">Descrição, A–Z</option>
+          </select>
+        </div>
+        <div class="filter-row">
+          <div class="segmented" role="group" aria-label="Tipo de registro">
+            <button type="button" data-type="all" class="active" aria-pressed="true">Todos</button>
+            <button type="button" data-type="in" aria-pressed="false">Entradas</button>
+            <button type="button" data-type="out" aria-pressed="false">Saídas</button>
+          </div>
+          <div class="result-line"><span id="resultCount"></span><span id="resultTotal"></span></div>
+        </div>
+        <div id="list"></div>
+        <div class="actions">
+          <button class="btn btn-primary" id="export" type="button">Exportar CSV limpo</button>
+          <button class="btn" id="copy" type="button">Copiar resumo</button>
+          <span class="spacer"></span>
+          <button class="btn btn-danger" id="clear" type="button">Limpar tudo</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="tech" id="tecnica">
+    <div>
+      <h3>Por trás da demo</h3>
+      <p>Esta página roda no navegador para você testar sem instalar nada, replicando as
+         mesmas regras da API. A fonte da verdade é o backend: FastAPI valida, grava com
+         SQL explícito e devolve as métricas agregadas no banco.</p>
+    </div>
+    <div>
+      <h3>Backend</h3>
+      <ul>
+        <li><code>POST /imports</code> — upload e validação</li>
+        <li><code>GET /imports/{id}/metrics</code> — SUM e GROUP BY</li>
+        <li><code>GET /imports/{id}/records</code> — busca e filtro</li>
+        <li><code>GET /imports/{id}/export.csv</code> — saída limpa</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Decisões</h3>
+      <ul>
+        <li>PostgreSQL em produção, SQLite no teste, mesmo SQL</li>
+        <li>Sem ORM: consulta parametrizada, nada concatenado</li>
+        <li>Docker com healthcheck e usuário sem privilégio</li>
+        <li>CI roda a suíte a cada push</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer class="colophon">
+    <span>PonteDados — projeto pessoal de Ruan Gomes.</span>
+    <span>Dados do exemplo são fictícios.</span>
+    <button type="button" data-go="#importar">Voltar à importação ↑</button>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const SAMPLE=`data,descricao,categoria,valor,external_id
+05/01/2026,  Venda   balcão ,vendas,"1.234,56",demo-1
+2026-01-06,Aluguel,fixo,"-800,00",demo-2
+07/01/2026,Serviço prestado,serviços,"2.500,00",demo-3
+2026-01-08,Internet,fixo,"-149,90",demo-4
+08/02/2026,Venda online,vendas,"980,00",demo-5
+32/13/2026,Data quebrada,vendas,10,demo-6
+2026-02-09,Duplicada,vendas,10,demo-1`;
+const ALIASES={date:"data",description:"descricao",category:"categoria",amount:"valor",id:"external_id",external_id:"external_id"};
+let records=[],errors=[],sourceName="exemplo.csv",typeFilter="all",toastTimer,importedAt=null;
+
+const brl=cents=>(cents/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const title=value=>value.toLocaleLowerCase("pt-BR").replace(/(^|\s)\S/g,ch=>ch.toLocaleUpperCase("pt-BR"));
+const fmtDate=iso=>{const[y,m,d]=iso.split("-");return `${d}/${m}/${y}`};
+const monthLabel=key=>new Date(`${key}-02T12:00:00`).toLocaleDateString("pt-BR",{month:"short",year:"2-digit"}).replace(".","");
+
+function toast(message){
+  const el=$("toast");el.textContent=message;el.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2800);
+}
+function parseCSV(text){
+  const rows=[];let row=[""],quoted=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(quoted){
+      if(ch==='"'&&text[i+1]==='"'){row[row.length-1]+='"';i++}
+      else if(ch==='"')quoted=false;
+      else row[row.length-1]+=ch;
+    }else if(ch==='"')quoted=true;
+    else if(ch===",")row.push("");
+    else if(ch==="\n"){rows.push(row);row=[""]}
+    else if(ch!=="\r")row[row.length-1]+=ch;
+  }
+  if(row.some(cell=>cell.trim()!==""))rows.push(row);
+  return rows;
+}
+function parseAmount(raw){
+  let s=String(raw||"").replace(/[R$\s]/g,"");
+  if(!s)throw new Error("valor vazio");
+  if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");
+  const value=Number(s);
+  if(!Number.isFinite(value))throw new Error(`valor inválido: ${raw}`);
+  if(value===0)throw new Error("valor zero");
+  return Math.round(value*100);
+}
+function parseDate(raw){
+  const s=String(raw||"").trim();
+  let match=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  let y,m,d;
+  if(match)[,y,m,d]=match;
+  else{
+    match=s.match(/^(\d{2})[\/-](\d{2})[\/-](\d{4})$/);
+    if(!match)throw new Error(`data inválida: ${raw}`);
+    [,d,m,y]=match;
+  }
+  const date=new Date(Date.UTC(+y,+m-1,+d));
+  if(date.getUTCFullYear()!==+y||date.getUTCMonth()!==+m-1||date.getUTCDate()!==+d)
+    throw new Error(`data inválida: ${raw}`);
+  return `${y}-${m}-${d}`;
+}
+function importCSV(text,name){
+  sourceName=name||"arquivo.csv";records=[];errors=[];importedAt=new Date();
+  const rows=parseCSV(text.replace(/^\uFEFF/,""));
+  if(!rows.length){errors.push("Arquivo vazio");render();return}
+  if(rows.length-1>10000){errors.push("Limite de 10.000 linhas excedido");render();return}
+  const head=rows[0].map(h=>{const key=h.trim().toLowerCase();return ALIASES[key]||key});
+  const idx=column=>head.indexOf(column);
+  const missing=["data","descricao","categoria","valor"].filter(column=>idx(column)<0);
+  if(missing.length){errors.push(`Colunas obrigatórias ausentes: ${missing.join(", ")}`);render();return}
+
+  const seen=new Set();
+  rows.slice(1).forEach((row,index)=>{
+    const line=index+2;
+    if(row.every(cell=>!String(cell).trim()))return;
+    try{
+      const raw={
+        data:row[idx("data")]||"",descricao:row[idx("descricao")]||"",
+        categoria:row[idx("categoria")]||"",valor:row[idx("valor")]||"",
+        external_id:idx("external_id")>=0?(row[idx("external_id")]||""):""
+      };
+      for(const field of["data","descricao","categoria","valor"])
+        if(!String(raw[field]).trim())throw new Error(`campo '${field}' vazio`);
+      const record={
+        date:parseDate(raw.data),
+        desc:String(raw.descricao).trim().replace(/\s+/g," ").slice(0,200),
+        cat:title(String(raw.categoria).trim().replace(/\s+/g," ").slice(0,60)),
+        cents:parseAmount(raw.valor),
+        id:String(raw.external_id||`linha-${line}`).trim().slice(0,80)
+      };
+      if(seen.has(record.id))throw new Error(`id duplicado ${record.id}`);
+      seen.add(record.id);records.push(record);
+    }catch(error){errors.push(`Linha ${line}: ${error.message}`)}
+  });
+  $("q").value="";$("cat").value="";setType("all");
+  render();
+}
+function grouped(key){
+  const map=new Map();
+  records.forEach(record=>{
+    const entry=map.get(record[key])||{total:0,count:0};
+    entry.total+=record.cents;entry.count++;map.set(record[key],entry);
+  });
+  return [...map.entries()].sort((a,b)=>Math.abs(b[1].total)-Math.abs(a[1].total));
+}
+function totals(){
+  const income=records.filter(r=>r.cents>0).reduce((sum,r)=>sum+r.cents,0);
+  const expense=records.filter(r=>r.cents<0).reduce((sum,r)=>sum+r.cents,0);
+  return{income,expense,balance:income+expense};
+}
+function render(){
+  const totalLines=records.length+errors.length;
+  const quality=totalLines?Math.round(records.length/totalLines*100):0;
+  const when=importedAt?importedAt.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"";
+  $("report").innerHTML=`
+    <div class="report-top">
+      <span class="file">${esc(sourceName)}</span>
+      <span class="when">${when?`conferido às ${when}`:""}</span>
+    </div>
+    <div class="report-verdict">${records.length
+      ?`<b>${records.length} ${records.length===1?"registro válido":"registros válidos"}</b> entraram nas métricas${errors.length?`; <b>${errors.length} ${errors.length===1?"linha ficou":"linhas ficaram"}</b> de fora, com o motivo abaixo.`:" e nenhuma linha foi rejeitada."}`
+      :"Nenhum registro válido neste lote. Corrija o arquivo e importe de novo."}</div>
+    <div class="quality">
+      <div class="pct num">${quality}<small>%</small></div>
+      <div class="quality-track">
+        <div class="bar" role="img" aria-label="Qualidade do lote: ${quality} por cento"><i style="width:${quality}%"></i></div>
+        <p>das linhas analisadas passaram na validação</p>
+      </div>
+    </div>
+    <dl class="ledger">
+      <div><dt>Válidas</dt><dd class="num pos">${records.length}</dd></div>
+      <div><dt>Rejeitadas</dt><dd class="num ${errors.length?"neg":""}">${errors.length}</dd></div>
+      <div><dt>Analisadas</dt><dd class="num">${totalLines}</dd></div>
+    </dl>
+    ${errors.length?`<details class="errors"><summary>Motivos das rejeições (${errors.length})</summary><ul>${errors.map(error=>`<li>${esc(error)}</li>`).join("")}</ul></details>`:""}`;
+
+  const{income,expense,balance}=totals();
+  const kpis=[
+    ["Saldo do lote",balance,balance>=0?"entradas menos saídas":"lote no negativo"],
+    ["Entradas",income,`${records.filter(r=>r.cents>0).length} registros positivos`],
+    ["Saídas",expense,`${records.filter(r=>r.cents<0).length} registros negativos`],
+    ["Registros",null,`${grouped("cat").length} categorias no lote`]
+  ];
+  $("kpis").innerHTML=kpis.map(([label,value,hint])=>`
+    <article class="kpi"><small>${label}</small>
+      <div class="value num ${value===null?"":value>=0?"pos":"neg"}">${value===null?records.length:brl(value)}</div>
+      <div class="hint">${hint}</div>
+    </article>`).join("");
+
+  const cats=grouped("cat"),maxCat=Math.max(1,...cats.map(([,v])=>Math.abs(v.total)));
+  $("cats").innerHTML=cats.length?cats.map(([cat,v])=>`
+    <button class="cat-row ${v.total<0?"negative":""} ${$("cat").value===cat?"active":""}" type="button"
+      data-cat="${esc(cat)}" aria-pressed="${$("cat").value===cat}"
+      aria-label="${$("cat").value===cat?"Limpar filtro de":"Filtrar por"} categoria ${esc(cat)}">
+      <b>${esc(cat)}</b><span class="amount num ${v.total>=0?"pos":"neg"}">${brl(v.total)}</span>
+      <span class="bar"><i style="width:${Math.abs(v.total)/maxCat*100}%"></i></span>
+      <span class="count">${v.count} ${v.count===1?"registro":"registros"}</span>
+    </button>`).join(""):`<div class="empty">Importe um CSV para ver as categorias.</div>`;
+
+  const monthMap=new Map();
+  records.forEach(r=>monthMap.set(r.date.slice(0,7),(monthMap.get(r.date.slice(0,7))||0)+r.cents));
+  const months=[...monthMap.entries()].sort(([a],[b])=>a.localeCompare(b));
+  const maxMonth=Math.max(1,...months.map(([,value])=>Math.abs(value)));
+  $("months").innerHTML=months.length?months.map(([month,value])=>`
+    <div class="month ${value<0?"negative":""}">
+      <b class="num ${value>=0?"pos":"neg"}">${brl(value)}</b>
+      <div class="col" style="height:${Math.max(8,Math.abs(value)/maxMonth*104)}px"></div>
+      <span>${esc(monthLabel(month))}</span>
+    </div>`).join(""):`<div class="empty">Sem meses para exibir.</div>`;
+
+  const selected=$("cat").value;
+  $("cat").innerHTML=`<option value="">Todas as categorias</option>`+
+    cats.map(([cat])=>`<option value="${esc(cat)}" ${cat===selected?"selected":""}>${esc(cat)}</option>`).join("");
+
+  document.querySelectorAll("[data-cat]").forEach(button=>button.addEventListener("click",()=>{
+    $("cat").value=$("cat").value===button.dataset.cat?"":button.dataset.cat;
+    render();$("registros").scrollIntoView({behavior:"smooth",block:"start"});
+  }));
+  renderList();
+}
+function visibleRecords(){
+  const query=$("q").value.trim().toLocaleLowerCase("pt-BR"),cat=$("cat").value;
+  const filtered=records.filter(record=>
+    (!cat||record.cat===cat)&&
+    record.desc.toLocaleLowerCase("pt-BR").includes(query)&&
+    (typeFilter==="all"||(typeFilter==="in"?record.cents>0:record.cents<0))
+  );
+  const sort=$("sort").value;
+  return filtered.sort((a,b)=>{
+    if(sort==="date-asc")return a.date.localeCompare(b.date);
+    if(sort==="amount-desc")return b.cents-a.cents;
+    if(sort==="amount-asc")return a.cents-b.cents;
+    if(sort==="desc-asc")return a.desc.localeCompare(b.desc,"pt-BR");
+    return b.date.localeCompare(a.date);
+  });
+}
+function renderList(){
+  const visible=visibleRecords();
+  const total=visible.reduce((sum,r)=>sum+r.cents,0);
+  $("resultCount").textContent=`${visible.length} de ${records.length} registros`;
+  $("resultTotal").innerHTML=`Total visível <b class="${total>=0?"pos":"neg"}">${brl(total)}</b>`;
+  $("list").innerHTML=visible.length?`
+    <table class="records">
+      <thead><tr><th>Descrição</th><th>Categoria</th><th>Data</th><th style="text-align:right">Valor</th></tr></thead>
+      <tbody>${visible.map(record=>`
+        <tr>
+          <td class="desc"><b>${esc(record.desc)}</b><small data-cat="${esc(record.cat)}">id ${esc(record.id)}</small></td>
+          <td class="cat">${esc(record.cat)}</td>
+          <td class="date num">${fmtDate(record.date)}</td>
+          <td class="amount num ${record.cents>=0?"pos":"neg"}">${record.cents>0?"+":""}${brl(record.cents)}<small>${record.cents>0?"entrada":"saída"}</small></td>
+        </tr>`).join("")}
+      </tbody>
+    </table>`
+    :`<div class="empty"><b>Nenhum registro encontrado.</b><br>Limpe a busca ou troque o filtro para continuar.</div>`;
+  $("export").disabled=!records.length;
+  $("copy").disabled=!records.length;
+}
+function setType(type){
+  typeFilter=type;
+  document.querySelectorAll("[data-type]").forEach(btn=>{
+    const active=btn.dataset.type===type;
+    btn.classList.toggle("active",active);
+    btn.setAttribute("aria-pressed",String(active));
+  });
+}
+async function handleFile(file){
+  if(!file)return;
+  if(!file.name.toLowerCase().endsWith(".csv")){toast("Envie um arquivo .csv");return}
+  if(file.size>5*1024*1024){toast("Arquivo acima do limite de 5 MB");return}
+  try{
+    importCSV(await file.text(),file.name);
+    toast(`${records.length} registros válidos importados`);
+  }catch{toast("Não foi possível ler esse arquivo")}
+}
+function loadSample(scroll=false){
+  importCSV(SAMPLE,"exemplo.csv");
+  toast("Exemplo conferido: 5 válidas, 2 rejeitadas");
+  if(scroll)$("lote").scrollIntoView({behavior:"smooth"});
+}
+
+$("sample").addEventListener("click",()=>loadSample(false));
+$("heroSample").addEventListener("click",()=>loadSample(true));
+$("file").addEventListener("change",event=>{handleFile(event.target.files[0]);event.target.value=""});
+["dragenter","dragover"].forEach(name=>$("drop").addEventListener(name,event=>{event.preventDefault();$("drop").classList.add("drag")}));
+["dragleave","drop"].forEach(name=>$("drop").addEventListener(name,event=>{event.preventDefault();$("drop").classList.remove("drag")}));
+$("drop").addEventListener("drop",event=>handleFile(event.dataTransfer.files[0]));
+document.querySelectorAll("[data-go]").forEach(button=>button.addEventListener("click",()=>
+  document.querySelector(button.dataset.go).scrollIntoView({behavior:"smooth"})));
+$("q").addEventListener("input",renderList);
+$("cat").addEventListener("change",render);
+$("sort").addEventListener("change",renderList);
+document.querySelectorAll("[data-type]").forEach(button=>button.addEventListener("click",()=>{
+  setType(button.dataset.type);renderList();
+}));
+$("clear").addEventListener("click",()=>{
+  records=[];errors=[];sourceName="nenhum arquivo";importedAt=null;
+  $("q").value="";$("cat").value="";setType("all");
+  render();toast("Dados limpos. Importe um novo CSV quando quiser.");
+});
+$("export").addEventListener("click",()=>{
+  if(!records.length)return;
+  const quote=value=>`"${String(value).replace(/"/g,'""')}"`;
+  const csv=["data,descricao,categoria,valor,external_id",
+    ...records.map(r=>[r.date,quote(r.desc),quote(r.cat),(r.cents/100).toFixed(2),quote(r.id)].join(","))].join("\n");
+  const url=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));
+  const link=document.createElement("a");link.href=url;link.download="pontedados-limpo.csv";link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);toast("CSV limpo exportado");
+});
+$("copy").addEventListener("click",async()=>{
+  const{income,expense,balance}=totals();
+  const summary=`PonteDados — ${sourceName}\nRegistros válidos: ${records.length}\nRejeitados: ${errors.length}\nEntradas: ${brl(income)}\nSaídas: ${brl(expense)}\nSaldo: ${brl(balance)}`;
+  try{await navigator.clipboard.writeText(summary);toast("Resumo copiado")}
+  catch{toast("O navegador bloqueou a cópia automática")}
+});
+
+importCSV(SAMPLE,"exemplo.csv");
+</script>
+</body>
+</html>

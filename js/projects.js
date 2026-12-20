@@ -89,6 +89,19 @@ const PROJECTS = [
   },
 
 {
+  name: "PonteDados API",
+    image: "assets/images/pontedados-api.svg",
+    imageAlt: "Capa do PonteDados API, CSV bagunçado conferido linha a linha com carimbo verde",    featured: true,
+  category: "Projeto pessoal · dados com Python, FastAPI e SQL",
+  status: "Publicado",
+  description: "Planilha bagunçada entra, registro conferido sai: importação de CSV com validação linha a linha, duplicados rejeitados com motivo, métricas por categoria e mês com SQL explícito e exportação do CSV limpo. Demo clicável no navegador e API Python completa no código.",
+  highlights: ["Upload de CSV com erros por linha, sem perder o lote", "Aceita data e valor no formato brasileiro (05/01/2026, 1.234,56)", "Métricas com SQL explícito: SUM, CASE e GROUP BY, sem ORM", "Dinheiro em centavos, SQL parametrizado e limite de upload", "10 testes pytest, Docker com PostgreSQL e React no front"],
+  technologies: ["Python", "FastAPI", "PostgreSQL", "SQL", "React", "Docker", "pytest"],
+  demoUrl: "https://ruangdev0-ux.github.io/ruan-gomes-dev/projetos/pontedados-api/",
+  demoLabel: "Testar o projeto",
+  githubUrl: "https://github.com/ruangdev0-ux/ruan-gomes-dev/tree/main/projetos/pontedados-api" },
+
+{
   name: "Farol Prospecção",
     image: "assets/images/farol-prospeccao.svg",
     imageAlt: "Capa do Farol Prospecção, projeto pessoal de radar de prospecção testável",    featured: false,
@@ -343,6 +356,7 @@ const PROJECTS = [
 const PROJECT_DISPLAY_ORDER = [
   "StockCore",
   "TeamTasks",
+  "PonteDados",
   "FechaCerto",
   "DiaCerto",
   "Estante Viva",

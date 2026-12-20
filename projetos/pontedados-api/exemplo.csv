@@ -1,0 +1,5 @@
+data,descricao,categoria,valor,external_id
+05/01/2026,Venda balcão,vendas,"1.234,56",demo-1
+2026-01-06,Aluguel,fixo,"-800,00",demo-2
+07/01/2026,Serviço prestado,serviços,"2.500,00",demo-3
+2026-01-08,Internet,fixo,"-149,90",demo-4
