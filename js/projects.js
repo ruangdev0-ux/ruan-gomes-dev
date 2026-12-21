@@ -305,6 +305,30 @@ const PROJECTS = [
     githubUrl: "https://github.com/ruangdev0-ux/demo-pdv-lanchonete",
   },
   // ---------------------------------------------------------------
+  // Serra Alta Móveis Rústicos (projeto pessoal, marca fictícia)
+  // ---------------------------------------------------------------
+  {
+    name: "Serra Alta Móveis Rústicos",
+    image: "assets/images/serra-alta-moveis.svg",
+    imageAlt: "Capa da Serra Alta Móveis Rústicos, catálogo digital com vitrine 3D giratória",
+    category: "Catálogo digital com vitrine 3D · HTML, CSS, JavaScript e Three.js",
+    status: "Publicado",
+    description:
+      "Projeto pessoal de catálogo digital para loja de móveis rústicos de marca fictícia, " +
+      "com vitrine 3D em que o cliente gira cada móvel para ver de todos os ângulos, " +
+      "orçamento montável e painel de gestão demonstrativo. Fotos ilustrativas e preços sob consulta.",
+    highlights: [
+      "6 móveis selecionáveis girando em 3D com o dedo, zoom e troca de acabamento",
+      "Catálogo com filtro por categoria e orçamento copiável para o WhatsApp",
+      "Painel de gestão demonstrativo de pedidos, estoque e clientes",
+      "Marca fictícia declarada, sem cliente, preço ou resultado inventado",
+    ],
+    technologies: ["HTML", "CSS", "JavaScript", "Three.js"],
+    demoUrl: "https://ruangdev0-ux.github.io/ruan-gomes-dev/projetos/serra-alta-moveis/",
+    demoLabel: "Testar o projeto",
+    githubUrl: "",
+  },
+  // ---------------------------------------------------------------
   // Projeto 04 · Site institucional e 24 demonstrações (projeto principal)
   // ---------------------------------------------------------------
   {
@@ -368,6 +392,7 @@ const PROJECT_DISPLAY_ORDER = [
   "SkyCast",
   "Trilha",
   "Demo PDV",
+  "Serra Alta",
   "Site institucional",
 ];
 PROJECTS.sort((a, b) => {
