@@ -203,11 +203,10 @@ const PROJECTS = [
   },
 
   // ---------------------------------------------------------------
-  // Projeto 04 · Ordena e Prateleira (Vortyx) — conta como 2 projetos
+  // Projeto 04 · Ordena e Prateleira (Vortyx)
   // ---------------------------------------------------------------
   {
     name: "Ordena e Prateleira",
-    count: 2,
     category: "Ordena + Prateleira — 2 protótipos SaaS · dados fictícios declarados",
     status: "Demonstração",
     description:
