@@ -56,3 +56,15 @@ Exemplo pronto para importar: `exemplo.csv`.
 - Sem autenticação de usuário/multi-tenant (API key única opcional).
 - Importação síncrona; arquivo gigante pediria fila/job assíncrono.
 - Demo do celular replica as regras no navegador; a fonte da verdade é a API.
+
+## Decisões técnicas
+
+**Problema:** planilha de vendas/financeiro chega bagunçada, com data e valor no formato brasileiro, linha duplicada e linha errada no meio do lote.
+
+**Decisões:**
+- Dinheiro em centavos, como número inteiro. Valor monetário em float acumula erro de arredondamento; centavo inteiro não.
+- SQL explícito, sem ORM. As métricas são consultas legíveis com SUM, CASE e GROUP BY, e a consulta fica visível para quem lê o código.
+- Linha ruim não derruba o lote. Ela entra no relatório de erros com o motivo, o resto importa. Duplicado por identificador externo é rejeitado.
+- Mesmo SQL em PostgreSQL e em SQLite local/teste, trocando só a conexão. Teste roda sem subir banco.
+
+**Resultado:** importação com erros por linha, métricas por categoria e mês, exportação do CSV limpo. 10 testes pytest cobrindo parsing brasileiro, limpeza, duplicado, métricas, filtro, exportação e rejeições, rodando no CI.
